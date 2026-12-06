@@ -69,6 +69,16 @@
         "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
         "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
         "timestamp": 1796586694466
+      },
+      {
+        "executionId": "ea04fea1-32a9-47e6-a21e-2e47f467860c",
+        "chatSessionId": "sess_e570106b-e123-4eb6-9e2f-89c7fc357fdb",
+        "timestamp": 1796588630656
+      },
+      {
+        "executionId": "ea04fea1-32a9-47e6-a21e-2e47f467860c",
+        "chatSessionId": "sess_e570106b-e123-4eb6-9e2f-89c7fc357fdb",
+        "timestamp": 1796593450969
       }
     ],
     "3.2 Implement `IReceiptRepository` with Exists, Insert, GetAll, GetByDateRange methods": [
@@ -76,6 +86,16 @@
         "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
         "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
         "timestamp": 1796586694534
+      },
+      {
+        "executionId": "9e530d6b-819f-4a1f-8af9-3bcd531e7576",
+        "chatSessionId": "sess_ae8a3819-1436-4faf-8202-0a5c18ed53ec",
+        "timestamp": 1796593460361
+      },
+      {
+        "executionId": "9e530d6b-819f-4a1f-8af9-3bcd531e7576",
+        "chatSessionId": "sess_ae8a3819-1436-4faf-8202-0a5c18ed53ec",
+        "timestamp": 1796595340149
       }
     ],
     "3.3 Implement `INutritionRepository` with Get and Upsert methods": [
@@ -83,6 +103,16 @@
         "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
         "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
         "timestamp": 1796586694584
+      },
+      {
+        "executionId": "e470be3a-b0be-4c9c-96f1-430811ba0071",
+        "chatSessionId": "sess_8194a407-0018-41bf-8380-51c191e6e57a",
+        "timestamp": 1796595349902
+      },
+      {
+        "executionId": "e470be3a-b0be-4c9c-96f1-430811ba0071",
+        "chatSessionId": "sess_8194a407-0018-41bf-8380-51c191e6e57a",
+        "timestamp": 1796596565052
       }
     ],
     "3.4 Add indexes on `receipts.sale_timestamp` and `line_items.name COLLATE NOCASE`": [
@@ -90,6 +120,16 @@
         "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
         "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
         "timestamp": 1796586694632
+      },
+      {
+        "executionId": "fc113711-23a8-42fe-b70d-bcd22938040d",
+        "chatSessionId": "sess_29b76bf4-8625-4bd6-a7ea-82e597f685b9",
+        "timestamp": 1796596591744
+      },
+      {
+        "executionId": "fc113711-23a8-42fe-b70d-bcd22938040d",
+        "chatSessionId": "sess_29b76bf4-8625-4bd6-a7ea-82e597f685b9",
+        "timestamp": 1796596613924
       }
     ],
     "3.5 Write integration tests for database initialisation and CRUD operations": [
@@ -97,6 +137,16 @@
         "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
         "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
         "timestamp": 1796586694682
+      },
+      {
+        "executionId": "a0e7120d-0558-4fae-85b1-6a79e3ca3eda",
+        "chatSessionId": "sess_9b54e1d2-23bb-4f73-ac3a-44c84a516f88",
+        "timestamp": 1796596626894
+      },
+      {
+        "executionId": "a0e7120d-0558-4fae-85b1-6a79e3ca3eda",
+        "chatSessionId": "sess_9b54e1d2-23bb-4f73-ac3a-44c84a516f88",
+        "timestamp": 1796597077088
       }
     ],
     "4.1 Implement `IReceiptParser.Parse` that reads JSON file, extracts `data` JWT field, and decodes the payload": [

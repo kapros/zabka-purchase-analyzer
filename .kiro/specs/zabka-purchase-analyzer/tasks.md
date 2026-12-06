@@ -26,11 +26,11 @@ _Requirements: 2.5, 3.2, 6.4, 8.1_
 
 ### 3. Database Layer
 
-- [ ] 3.1 Implement `IDbInitializer` with SQL schema for receipts, line_items, discounts, nutrition_records, scraper_state tables
-- [ ] 3.2 Implement `IReceiptRepository` with Exists, Insert, GetAll, GetByDateRange methods
-- [ ] 3.3 Implement `INutritionRepository` with Get and Upsert methods
-- [ ] 3.4 Add indexes on `receipts.sale_timestamp` and `line_items.name COLLATE NOCASE`
-- [ ] 3.5 Write integration tests for database initialisation and CRUD operations
+- [x] 3.1 Implement `IDbInitializer` with SQL schema for receipts, line_items, discounts, nutrition_records, scraper_state tables
+- [x] 3.2 Implement `IReceiptRepository` with Exists, Insert, GetAll, GetByDateRange methods
+- [x] 3.3 Implement `INutritionRepository` with Get and Upsert methods
+- [x] 3.4 Add indexes on `receipts.sale_timestamp` and `line_items.name COLLATE NOCASE`
+- [x] 3.5 Write integration tests for database initialisation and CRUD operations
 
 _Requirements: 9.1, 9.2, 9.3, 3.1, 3.3, 6.3_
 
