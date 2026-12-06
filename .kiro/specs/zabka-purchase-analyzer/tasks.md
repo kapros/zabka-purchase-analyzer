@@ -18,9 +18,9 @@ _Requirements: 9.1, 9.2_
 
 ### 2. Core Data Models
 
-- [ ] 2.1 Define `Result<TOk, TErr>` discriminated union type for error handling
-- [ ] 2.2 Define domain records: `Receipt`, `LineItem`, `Discount`, `NutritionRecord`, `PeriodSpend`, `ProductRank`
-- [ ] 2.3 Define error records: `ParseError`, `ArchiveError`, `DuplicateError`, `DatabaseError`, `ValidationError`, `OcrError`, `ScraperError`, `ExportError`
+- [x] 2.1 Define `Result<TOk, TErr>` discriminated union type for error handling
+- [x] 2.2 Define domain records: `Receipt`, `LineItem`, `Discount`, `NutritionRecord`, `PeriodSpend`, `ProductRank`
+- [x] 2.3 Define error records: `ParseError`, `ArchiveError`, `DuplicateError`, `DatabaseError`, `ValidationError`, `OcrError`, `ScraperError`, `ExportError`
 
 _Requirements: 2.5, 3.2, 6.4, 8.1_
 

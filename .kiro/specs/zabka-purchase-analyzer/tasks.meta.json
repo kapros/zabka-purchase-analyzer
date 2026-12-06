@@ -18,6 +18,16 @@
         "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
         "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
         "timestamp": 1796586694284
+      },
+      {
+        "executionId": "cb7a9432-01e5-4c21-bbfa-03c052a91536",
+        "chatSessionId": "sess_ef0458bb-5810-4a7e-9bac-ca03455e2a56",
+        "timestamp": 1796588086435
+      },
+      {
+        "executionId": "cb7a9432-01e5-4c21-bbfa-03c052a91536",
+        "chatSessionId": "sess_ef0458bb-5810-4a7e-9bac-ca03455e2a56",
+        "timestamp": 1796588158299
       }
     ],
     "2.2 Define domain records: `Receipt`, `LineItem`, `Discount`, `NutritionRecord`, `PeriodSpend`, `ProductRank`": [
@@ -25,6 +35,16 @@
         "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
         "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
         "timestamp": 1796586694349
+      },
+      {
+        "executionId": "3d7c987d-c213-4289-b940-6b44d2d0faaa",
+        "chatSessionId": "sess_d89b7292-73d3-48cc-90ca-5d32a5a65124",
+        "timestamp": 1796588176363
+      },
+      {
+        "executionId": "3d7c987d-c213-4289-b940-6b44d2d0faaa",
+        "chatSessionId": "sess_d89b7292-73d3-48cc-90ca-5d32a5a65124",
+        "timestamp": 1796588268007
       }
     ],
     "2.3 Define error records: `ParseError`, `ArchiveError`, `DuplicateError`, `DatabaseError`, `ValidationError`, `OcrError`, `ScraperError`, `ExportError`": [
@@ -32,6 +52,16 @@
         "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
         "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
         "timestamp": 1796586694413
+      },
+      {
+        "executionId": "6082e204-657b-497a-aeb6-dbab29557bac",
+        "chatSessionId": "sess_f62d8df5-d1f9-42c1-9a8b-a09d14677134",
+        "timestamp": 1796588274238
+      },
+      {
+        "executionId": "6082e204-657b-497a-aeb6-dbab29557bac",
+        "chatSessionId": "sess_f62d8df5-d1f9-42c1-9a8b-a09d14677134",
+        "timestamp": 1796588417133
       }
     ],
     "3.1 Implement `IDbInitializer` with SQL schema for receipts, line_items, discounts, nutrition_records, scraper_state tables": [
