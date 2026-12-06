@@ -1,0 +1,433 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create solution with two projects: `ZabkaPurchaseAnalyzer.Core` (class library) and `ZabkaPurchaseAnalyzer.Cli` (console app)": [
+      {
+        "executionId": "4e19c441-766f-40af-897c-fffb46f01281",
+        "chatSessionId": "sess_d8ebf53b-3fd0-4d7a-8ce8-58cde7010355",
+        "timestamp": 1796586200756
+      },
+      {
+        "executionId": "4e19c441-766f-40af-897c-fffb46f01281",
+        "chatSessionId": "sess_d8ebf53b-3fd0-4d7a-8ce8-58cde7010355",
+        "timestamp": 1796586232113
+      }
+    ],
+    "2.1 Define `Result<TOk, TErr>` discriminated union type for error handling": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694284
+      }
+    ],
+    "2.2 Define domain records: `Receipt`, `LineItem`, `Discount`, `NutritionRecord`, `PeriodSpend`, `ProductRank`": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694349
+      }
+    ],
+    "2.3 Define error records: `ParseError`, `ArchiveError`, `DuplicateError`, `DatabaseError`, `ValidationError`, `OcrError`, `ScraperError`, `ExportError`": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694413
+      }
+    ],
+    "3.1 Implement `IDbInitializer` with SQL schema for receipts, line_items, discounts, nutrition_records, scraper_state tables": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694466
+      }
+    ],
+    "3.2 Implement `IReceiptRepository` with Exists, Insert, GetAll, GetByDateRange methods": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694534
+      }
+    ],
+    "3.3 Implement `INutritionRepository` with Get and Upsert methods": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694584
+      }
+    ],
+    "3.4 Add indexes on `receipts.sale_timestamp` and `line_items.name COLLATE NOCASE`": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694632
+      }
+    ],
+    "3.5 Write integration tests for database initialisation and CRUD operations": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694682
+      }
+    ],
+    "4.1 Implement `IReceiptParser.Parse` that reads JSON file, extracts `data` JWT field, and decodes the payload": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694733
+      }
+    ],
+    "4.2 Implement extraction of receipt header fields: `nrDok`, `zakSprzed`, `nrKasy`, `podsum.sumaBrutto`": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694795
+      }
+    ],
+    "4.3 Implement extraction of `towar` entries into `LineItem` records": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694848
+      }
+    ],
+    "4.4 Implement discount association: each `rabat` entry links to the preceding `towar` entry": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694910
+      }
+    ],
+    "4.5 Implement error handling for malformed JWT and missing required fields": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586694965
+      }
+    ],
+    "4.6 Write unit tests for parser with sample receipt JSON": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695016
+      }
+    ],
+    "5.1 Implement `IReceiptArchiver.Archive` that copies source file to archive folder": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695082
+      }
+    ],
+    "5.2 Implement Unix timestamp filename generation from `zakSprzed` using Europe/Warsaw timezone": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695171
+      }
+    ],
+    "5.3 Implement `Exists` check and skip-if-exists logic": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695227
+      }
+    ],
+    "5.4 Write property tests for timestamp consistency (including DST edge cases)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695280
+      }
+    ],
+    "5.5 Write property tests for file content preservation": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695344
+      }
+    ],
+    "6.1 Implement `ISpendAnalytics.GetMonthlySpend` with optional date range filter": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695397
+      }
+    ],
+    "6.2 Implement `ISpendAnalytics.GetWeeklySpend` with ISO week calculation and optional date range filter": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695450
+      }
+    ],
+    "6.3 Implement `IProductFrequency.GetTopProducts` with case-insensitive grouping and limit": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695512
+      }
+    ],
+    "6.4 Implement `IProductFrequency.GetLeastProducts` with case-insensitive grouping and limit": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695565
+      }
+    ],
+    "6.5 Write unit tests with sample datasets covering edge cases": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695626
+      }
+    ],
+    "7.1 Define `INutritionClient` interface with Get and Upsert methods": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695680
+      }
+    ],
+    "7.2 Implement `LocalNutritionClient` that wraps `INutritionRepository` (MVP: no remote fallback)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695730
+      }
+    ],
+    "7.3 Define `IOcrService` interface for nutrition table OCR": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695782
+      }
+    ],
+    "7.4 Implement stub `IOcrService` that returns not-implemented error (OCR integration deferred)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695845
+      }
+    ],
+    "7.5 Write unit tests for nutrition client upsert behaviour": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695898
+      }
+    ],
+    "8.1 Implement `IJsonExporter.ExportReceipts` that serialises all receipts with line items and discounts": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586695965
+      }
+    ],
+    "8.2 Implement `IJsonExporter.ExportNutrition` that serialises all nutrition records": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586696051
+      }
+    ],
+    "8.3 Configure JSON output with camelCase property names and UTF-8 encoding": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586696157
+      }
+    ],
+    "8.4 Implement default filename generation with export type and ISO 8601 date stamp": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586696274
+      }
+    ],
+    "8.5 Write property tests for JSON round-trip (export then re-import produces equivalent data)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586696410
+      }
+    ],
+    "9.1 Define `IScraper` interface with SyncAsync, GetLastPulledTimestamp, SetLastPulledTimestamp methods": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586696556
+      }
+    ],
+    "9.2 Define `SyncResult` and `ScraperError` records": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586696671
+      }
+    ],
+    "9.3 Implement `NullScraper` stub that returns empty result (Playwright implementation deferred to separate analysis)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586696771
+      }
+    ],
+    "9.4 Implement persistent storage of `last_pulled_timestamp` in `scraper_state` table": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586696852
+      }
+    ],
+    "10.1 Implement command-line parser with support for all commands: sync, import, analytics, top-products, least-products, nutrition, export": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586696944
+      }
+    ],
+    "10.2 Implement `--help` flag that displays command list and descriptions": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697036
+      }
+    ],
+    "10.3 Implement interactive mode fallback when no arguments provided: display menu, prompt for action selection": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697119
+      }
+    ],
+    "10.4 Implement `sync` command that invokes `IScraper.SyncAsync` and passes files to archiver and parser": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697219
+      }
+    ],
+    "10.5 Implement `import <file>` command that archives and parses a single receipt file": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697314
+      }
+    ],
+    "10.6 Implement `analytics` command with `--period`, `--from`, `--to` options": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697408
+      }
+    ],
+    "10.7 Implement `top-products` and `least-products` commands with `--limit` option": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697500
+      }
+    ],
+    "10.8 Implement `nutrition add` interactive prompt for manual entry with validation": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697591
+      }
+    ],
+    "10.9 Implement `nutrition ocr` command that invokes IOcrService (deferred: returns not-implemented message)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697684
+      }
+    ],
+    "10.10 Implement `export receipts` and `export nutrition` commands with `--output` option": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697771
+      }
+    ],
+    "10.11 Implement exit code handling: 0 for success, non-zero for errors": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697861
+      }
+    ],
+    "10.12 Write integration tests for CLI command execution": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586697951
+      }
+    ],
+    "11.1 Write property test for timestamp filename consistency (Property 1)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586698036
+      }
+    ],
+    "11.2 Write property test for archive file content preservation (Property 2)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586698120
+      }
+    ],
+    "11.3 Write property test for JWT payload round-trip (Property 3)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586698251
+      }
+    ],
+    "11.4 Write property test for discount sum invariant (Property 4)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586698317
+      }
+    ],
+    "11.5 Write property test for grosz integer invariant (Property 5)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586698392
+      }
+    ],
+    "11.6 Write property test for JSON export round-trip (Property 6)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586698450
+      }
+    ],
+    "1.2 Add NuGet dependencies: `Microsoft.Data.Sqlite`, `System.IdentityModel.Tokens.Jwt`, `System.CommandLine` (or `McMaster.Extensions.CommandLineUtils`), `FsCheck` or `Hedgehog` (for property tests)": [
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586701208
+      },
+      {
+        "executionId": "719e480a-5cba-4b1c-8743-a74cd6a307b4",
+        "chatSessionId": "sess_6a101290-594d-4acf-8bf3-f2bcae2340ef",
+        "timestamp": 1796586776933
+      }
+    ],
+    "1.3 Configure SQLite connection string and ensure database file location is configurable": [
+      {
+        "executionId": "ea311249-5728-4452-b3f1-7786643c3776",
+        "chatSessionId": "sess_3461d8ea-566c-4374-849d-04b59635187d",
+        "timestamp": 1796586788699
+      },
+      {
+        "executionId": "ea311249-5728-4452-b3f1-7786643c3776",
+        "chatSessionId": "sess_3461d8ea-566c-4374-849d-04b59635187d",
+        "timestamp": 1796587358709
+      }
+    ]
+  }
+}

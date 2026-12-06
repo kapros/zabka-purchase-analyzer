@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ZabkaPurchaseAnalyzer.Cli/ZabkaPurchaseAnalyzer.Cli.csproj" />
+  <Project Path="ZabkaPurchaseAnalyzer.Core/ZabkaPurchaseAnalyzer.Core.csproj" />
+</Solution>
