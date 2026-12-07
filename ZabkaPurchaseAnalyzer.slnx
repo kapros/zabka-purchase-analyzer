@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="ZabkaPurchaseAnalyzer.Cli/ZabkaPurchaseAnalyzer.Cli.csproj" />
+  <Project Path="ZabkaPurchaseAnalyzer.Cli.Tests/ZabkaPurchaseAnalyzer.Cli.Tests.csproj" />
   <Project Path="ZabkaPurchaseAnalyzer.Core.Tests/ZabkaPurchaseAnalyzer.Core.Tests.csproj" />
   <Project Path="ZabkaPurchaseAnalyzer.Core/ZabkaPurchaseAnalyzer.Core.csproj" />
 </Solution>

@@ -80,6 +80,6 @@ public class DatabaseOptionsProvider : IDatabaseOptionsProvider
         }
 
         // Return the SQLite connection string
-        return $"Data Source={fullPath};Version=3;";
+        return $"Data Source={fullPath};";
     }
 }

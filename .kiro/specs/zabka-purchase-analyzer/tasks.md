@@ -96,18 +96,18 @@ _Requirements: 11.1, 11.2, 11.4_
 
 ### 10. CLI Application
 
-- [ ] 10.1 Implement command-line parser with support for all commands: sync, import, analytics, top-products, least-products, nutrition, export
-- [ ] 10.2 Implement `--help` flag that displays command list and descriptions
-- [ ] 10.3 Implement interactive mode fallback when no arguments provided: display menu, prompt for action selection
-- [ ] 10.4 Implement `sync` command that invokes `IScraper.SyncAsync` and passes files to archiver and parser
-- [ ] 10.5 Implement `import <file>` command that archives and parses a single receipt file
-- [ ] 10.6 Implement `analytics` command with `--period`, `--from`, `--to` options
-- [ ] 10.7 Implement `top-products` and `least-products` commands with `--limit` option
-- [ ] 10.8 Implement `nutrition add` interactive prompt for manual entry with validation
-- [ ] 10.9 Implement `nutrition ocr` command that invokes IOcrService (deferred: returns not-implemented message)
-- [ ] 10.10 Implement `export receipts` and `export nutrition` commands with `--output` option
-- [ ] 10.11 Implement exit code handling: 0 for success, non-zero for errors
-- [ ] 10.12 Write integration tests for CLI command execution
+- [x] 10.1 Implement command-line parser with support for all commands: sync, import, analytics, top-products, least-products, nutrition, export
+- [x] 10.2 Implement `--help` flag that displays command list and descriptions
+- [x] 10.3 Implement interactive mode fallback when no arguments provided: display menu, prompt for action selection
+- [x] 10.4 Implement `sync` command that invokes `IScraper.SyncAsync` and passes files to archiver and parser
+- [x] 10.5 Implement `import <file>` command that archives and parses a single receipt file
+- [x] 10.6 Implement `analytics` command with `--period`, `--from`, `--to` options
+- [x] 10.7 Implement `top-products` and `least-products` commands with `--limit` option
+- [x] 10.8 Implement `nutrition add` interactive prompt for manual entry with validation
+- [x] 10.9 Implement `nutrition ocr` command that invokes IOcrService (deferred: returns not-implemented message)
+- [x] 10.10 Implement `export receipts` and `export nutrition` commands with `--output` option
+- [x] 10.11 Implement exit code handling: 0 for success, non-zero for errors
+- [x] 10.12 Write integration tests for CLI command execution
 
 _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 11.1, 11.3, 11.5_
 
