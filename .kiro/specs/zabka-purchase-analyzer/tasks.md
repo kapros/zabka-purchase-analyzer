@@ -36,12 +36,12 @@ _Requirements: 9.1, 9.2, 9.3, 3.1, 3.3, 6.3_
 
 ### 4. JWT Decoding and Receipt Parsing
 
-- [ ] 4.1 Implement `IReceiptParser.Parse` that reads JSON file, extracts `data` JWT field, and decodes the payload
-- [ ] 4.2 Implement extraction of receipt header fields: `nrDok`, `zakSprzed`, `nrKasy`, `podsum.sumaBrutto`
-- [ ] 4.3 Implement extraction of `towar` entries into `LineItem` records
-- [ ] 4.4 Implement discount association: each `rabat` entry links to the preceding `towar` entry
-- [ ] 4.5 Implement error handling for malformed JWT and missing required fields
-- [ ] 4.6 Write unit tests for parser with sample receipt JSON
+- [x] 4.1 Implement `IReceiptParser.Parse` that reads JSON file, extracts `data` JWT field, and decodes the payload
+- [x] 4.2 Implement extraction of receipt header fields: `nrDok`, `zakSprzed`, `nrKasy`, `podsum.sumaBrutto`
+- [x] 4.3 Implement extraction of `towar` entries into `LineItem` records
+- [x] 4.4 Implement discount association: each `rabat` entry links to the preceding `towar` entry
+- [x] 4.5 Implement error handling for malformed JWT and missing required fields
+- [x] 4.6 Write unit tests for parser with sample receipt JSON
 
 _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
