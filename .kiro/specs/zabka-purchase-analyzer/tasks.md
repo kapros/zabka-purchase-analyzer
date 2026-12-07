@@ -87,10 +87,10 @@ _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
 ### 9. Scraper Interface (Boundary)
 
-- [ ] 9.1 Define `IScraper` interface with SyncAsync, GetLastPulledTimestamp, SetLastPulledTimestamp methods
-- [ ] 9.2 Define `SyncResult` and `ScraperError` records
-- [ ] 9.3 Implement `NullScraper` stub that returns empty result (Playwright implementation deferred to separate analysis)
-- [ ] 9.4 Implement persistent storage of `last_pulled_timestamp` in `scraper_state` table
+- [x] 9.1 Define `IScraper` interface with SyncAsync, GetLastPulledTimestamp, SetLastPulledTimestamp methods
+- [x] 9.2 Define `SyncResult` and `ScraperError` records
+- [x] 9.3 Implement `NullScraper` stub that returns empty result (Playwright implementation deferred to separate analysis)
+- [x] 9.4 Implement persistent storage of `last_pulled_timestamp` in `scraper_state` table
 
 _Requirements: 11.1, 11.2, 11.4_
 
