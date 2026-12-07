@@ -21,4 +21,10 @@ public interface INutritionRepository
     /// <param name="record">The nutrition record to upsert.</param>
     /// <returns>A result indicating success or a validation error.</returns>
     Result<Unit, ValidationError> Upsert(NutritionRecord record);
+
+    /// <summary>
+    /// Retrieves all nutrition records from the database.
+    /// </summary>
+    /// <returns>A result containing all nutrition records or a database error.</returns>
+    Result<IReadOnlyList<NutritionRecord>, DatabaseError> GetAll();
 }

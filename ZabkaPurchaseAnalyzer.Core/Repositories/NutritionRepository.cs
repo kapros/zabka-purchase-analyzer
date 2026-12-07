@@ -134,4 +134,47 @@ public sealed class NutritionRepository : INutritionRepository
             return Result<Unit, ValidationError>.Fail(ValidationErrorFactory.Create($"Error upserting nutrition record: {ex.Message}"));
         }
     }
+
+    /// <inheritdoc/>
+    public Result<IReadOnlyList<NutritionRecord>, DatabaseError> GetAll()
+    {
+        try
+        {
+            var records = new List<NutritionRecord>();
+
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            using var command = connection.CreateCommand();
+            command.CommandText = @"
+                SELECT product_name, energy_kcal, protein_grams, fat_grams,
+                       carbohydrates_grams, salt_grams
+                FROM nutrition_records
+                ORDER BY product_name";
+
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                var record = new NutritionRecord(
+                    ProductName: reader["product_name"]!.ToString()!,
+                    EnergyKcal: Convert.ToInt32(reader["energy_kcal"]!),
+                    ProteinGrams: Convert.ToDecimal(reader["protein_grams"]!),
+                    FatGrams: Convert.ToDecimal(reader["fat_grams"]!),
+                    CarbohydratesGrams: Convert.ToDecimal(reader["carbohydrates_grams"]!),
+                    SaltGrams: Convert.ToDecimal(reader["salt_grams"]!)
+                );
+
+                records.Add(record);
+            }
+
+            return Result<IReadOnlyList<NutritionRecord>, DatabaseError>.Success(records);
+        }
+        catch (Exception ex)
+        {
+            return Result<IReadOnlyList<NutritionRecord>, DatabaseError>.Fail(new DatabaseError(
+                Message: $"Error retrieving all nutrition records: {ex.Message}",
+                InnerError: ex.ToString()
+            ));
+        }
+    }
 }

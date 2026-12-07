@@ -77,11 +77,11 @@ _Requirements: 6.3, 6.5, 7.1, 7.2, 7.4_
 
 ### 8. JSON Exporter
 
-- [ ] 8.1 Implement `IJsonExporter.ExportReceipts` that serialises all receipts with line items and discounts
-- [ ] 8.2 Implement `IJsonExporter.ExportNutrition` that serialises all nutrition records
-- [ ] 8.3 Configure JSON output with camelCase property names and UTF-8 encoding
-- [ ] 8.4 Implement default filename generation with export type and ISO 8601 date stamp
-- [ ] 8.5 Write property tests for JSON round-trip (export then re-import produces equivalent data)
+- [x] 8.1 Implement `IJsonExporter.ExportReceipts` that serialises all receipts with line items and discounts
+- [x] 8.2 Implement `IJsonExporter.ExportNutrition` that serialises all nutrition records
+- [x] 8.3 Configure JSON output with camelCase property names and UTF-8 encoding
+- [x] 8.4 Implement default filename generation with export type and ISO 8601 date stamp
+- [x] 8.5 Write property tests for JSON round-trip (export then re-import produces equivalent data)
 
 _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
