@@ -57,11 +57,11 @@ _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
 
 ### 6. Analytics Queries
 
-- [ ] 6.1 Implement `ISpendAnalytics.GetMonthlySpend` with optional date range filter
-- [ ] 6.2 Implement `ISpendAnalytics.GetWeeklySpend` with ISO week calculation and optional date range filter
-- [ ] 6.3 Implement `IProductFrequency.GetTopProducts` with case-insensitive grouping and limit
-- [ ] 6.4 Implement `IProductFrequency.GetLeastProducts` with case-insensitive grouping and limit
-- [ ] 6.5 Write unit tests with sample datasets covering edge cases
+- [x] 6.1 Implement `ISpendAnalytics.GetMonthlySpend` with optional date range filter
+- [x] 6.2 Implement `ISpendAnalytics.GetWeeklySpend` with ISO week calculation and optional date range filter
+- [x] 6.3 Implement `IProductFrequency.GetTopProducts` with case-insensitive grouping and limit
+- [x] 6.4 Implement `IProductFrequency.GetLeastProducts` with case-insensitive grouping and limit
+- [x] 6.5 Write unit tests with sample datasets covering edge cases
 
 _Requirements: 4.1, 4.2, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4, 5.5_
 
