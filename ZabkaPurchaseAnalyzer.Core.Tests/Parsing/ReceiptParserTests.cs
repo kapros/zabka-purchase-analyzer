@@ -1,16 +1,36 @@
 namespace ZabkaPurchaseAnalyzer.Core.Tests.Parsing;
 
+using System.Globalization;
 using System.Text;
+using System.Text.Json.Nodes;
 using ZabkaPurchaseAnalyzer.Core.Domain;
 using ZabkaPurchaseAnalyzer.Core.Errors;
 using ZabkaPurchaseAnalyzer.Core.Parsing;
 using FluentAssertions;
+using FsCheck;
+using FsCheck.Fluent;
 
 /// <summary>
 /// Unit tests for <see cref="ReceiptParser"/> covering Requirements 2.1 - 2.6.
 /// </summary>
 public class ReceiptParserTests : IDisposable
 {
+    private static readonly string[] SampleProductNames =
+    {
+        "Żabka Chleb",
+        "Mleko 2%",
+        "Kawa \"Ziarnista\"",
+        "Batonik Mleczny",
+        "Woda Mineralna \\ 0.5L",
+        "Ser Żółty",
+        "Bułka Kajzerka",
+        "Sok Pomarańczowy",
+        "Masło Extra",
+        "Jogurt Naturalny",
+    };
+
+    private static readonly string[] SampleUnitsOfMeasure = { "szt.", "szt", "kg", "l" };
+
     /// <summary>
     /// Real eParagon JWT payload (JPK_KASA_PARAGON_v2-0) captured from the sample receipt.
     /// </summary>
@@ -333,6 +353,169 @@ public class ReceiptParserTests : IDisposable
         result.Ok!.LineItems.Should().BeEmpty();
         result.Ok!.Discounts.Should().BeEmpty();
     }
+
+    [Fact]
+    public void Property3_JwtPayload_ShouldRoundTripToEquivalentReceipt()
+    {
+        var property = Prop.ForAll<int, int>((seed, _) =>
+        {
+            var generated = GenerateReceipt(seed);
+            var result = _parser.ParseFromJwt(BuildJwt(generated.PayloadJson));
+            if (!result.IsOk)
+            {
+                return false;
+            }
+
+            return ReceiptsEquivalent(generated.Expected, result.Ok!);
+        });
+
+        property.QuickCheckThrowOnFailure();
+    }
+
+    [Fact]
+    public void Property4_DiscountSum_ShouldEqualSumaOpustForArbitraryReceipts()
+    {
+        var property = Prop.ForAll<int, int>((seed, _) =>
+        {
+            var generated = GenerateReceipt(seed);
+            var result = _parser.ParseFromJwt(BuildJwt(generated.PayloadJson));
+            if (!result.IsOk)
+            {
+                return false;
+            }
+
+            return result.Ok!.Discounts.Sum(d => d.AmountGrosz) == generated.SumaOpust;
+        });
+
+        property.QuickCheckThrowOnFailure();
+    }
+
+    [Fact]
+    public void Property5_MonetaryValues_ShouldRemainIntegersForArbitraryReceipts()
+    {
+        var property = Prop.ForAll<int, int>((seed, _) =>
+        {
+            var generated = GenerateReceipt(seed);
+            var result = _parser.ParseFromJwt(BuildJwt(generated.PayloadJson));
+            if (!result.IsOk)
+            {
+                return false;
+            }
+
+            var parsed = result.Ok!;
+
+            var totalMatches = parsed.TotalGrosz == generated.Expected.TotalGrosz;
+
+            var itemPricesMatch = parsed.LineItems
+                .Select(item => (item.UnitPriceGrosz, item.GrossTotalGrosz))
+                .SequenceEqual(generated.Expected.LineItems.Select(item => (item.UnitPriceGrosz, item.GrossTotalGrosz)));
+
+            var discountAmountsMatch = parsed.Discounts
+                .Select(discount => discount.AmountGrosz)
+                .SequenceEqual(generated.Expected.Discounts.Select(discount => discount.AmountGrosz));
+
+            return totalMatches && itemPricesMatch && discountAmountsMatch;
+        });
+
+        property.QuickCheckThrowOnFailure();
+    }
+
+    private static bool ReceiptsEquivalent(Receipt left, Receipt right) =>
+        left.DocumentNumber == right.DocumentNumber &&
+        left.StoreId == right.StoreId &&
+        left.SaleTimestamp == right.SaleTimestamp &&
+        left.TotalGrosz == right.TotalGrosz &&
+        left.LineItems.SequenceEqual(right.LineItems) &&
+        left.Discounts.SequenceEqual(right.Discounts);
+
+    /// <summary>
+    /// Builds a random eParagon payload together with the receipt the parser is expected to produce.
+    /// Discounts are always placed immediately after the line item they apply to so the parser's
+    /// preceding-line-item association is deterministic.
+    /// </summary>
+    private static GeneratedReceipt GenerateReceipt(int seed)
+    {
+        var random = new Random(seed);
+        var documentNumber = random.NextInt64(1, 1_000_000_000);
+        var storeId = $"z{random.Next(1000, 10000)}-{random.Next(1, 10)}";
+        var saleTimestamp = new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero)
+            .ToOffset(TimeSpan.FromHours(random.Next(-12, 15)))
+            .AddDays(random.Next(0, 3650))
+            .AddSeconds(random.Next(0, 86400));
+        var totalGrosz = random.Next(0, 1_000_000);
+
+        var pozycja = new JsonArray();
+        var lineItems = new List<LineItem>();
+        var discounts = new List<Discount>();
+
+        var itemCount = random.Next(0, 5);
+        for (var i = 0; i < itemCount; i++)
+        {
+            var name = SampleProductNames[random.Next(SampleProductNames.Length)];
+            var quantity = (decimal)random.Next(1, 100) / 2;
+            var unitPriceGrosz = random.Next(0, 100_000);
+            var grossTotalGrosz = random.Next(0, 100_000);
+            var unitOfMeasure = SampleUnitsOfMeasure[random.Next(SampleUnitsOfMeasure.Length)];
+            var vatRateId = "ABCDE"[random.Next(5)].ToString();
+
+            lineItems.Add(new LineItem(name, quantity, unitPriceGrosz, grossTotalGrosz, unitOfMeasure, vatRateId));
+
+            pozycja.Add(new JsonObject
+            {
+                ["towar"] = new JsonObject
+                {
+                    ["nazwa"] = name,
+                    ["ilosc"] = quantity,
+                    ["cena"] = unitPriceGrosz,
+                    ["brutto"] = grossTotalGrosz,
+                    ["jm"] = unitOfMeasure,
+                    ["idStPTU"] = vatRateId,
+                }
+            });
+
+            var discountCount = random.Next(0, 3);
+            for (var j = 0; j < discountCount; j++)
+            {
+                var amountGrosz = -random.Next(0, 10_000);
+                discounts.Add(new Discount(name, amountGrosz));
+
+                pozycja.Add(new JsonObject
+                {
+                    ["rabat"] = new JsonObject
+                    {
+                        ["nazwa"] = name,
+                        ["wart"] = amountGrosz,
+                    }
+                });
+            }
+        }
+
+        var sumaOpust = discounts.Sum(d => d.AmountGrosz);
+
+        var payload = new JsonObject
+        {
+            ["dokument"] = new JsonObject
+            {
+                ["paragon"] = new JsonObject
+                {
+                    ["nrDok"] = documentNumber,
+                    ["nrKasy"] = storeId,
+                    ["zakSprzed"] = saleTimestamp.ToString("o", CultureInfo.InvariantCulture),
+                    ["podsum"] = new JsonObject
+                    {
+                        ["sumaBrutto"] = totalGrosz,
+                        ["sumaOpust"] = sumaOpust,
+                    },
+                    ["pozycja"] = pozycja,
+                }
+            }
+        };
+
+        var expected = new Receipt(documentNumber, storeId, saleTimestamp, totalGrosz, lineItems, discounts);
+        return new GeneratedReceipt(expected, payload.ToJsonString(), sumaOpust);
+    }
+
+    private sealed record GeneratedReceipt(Receipt Expected, string PayloadJson, int SumaOpust);
 
     private string WriteReceiptFile(string jwt) => WriteTempFile($"{{\"data\":\"{jwt}\"}}");
 

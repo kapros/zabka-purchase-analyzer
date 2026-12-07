@@ -113,12 +113,12 @@ _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 11.1, 11.3, 11.5_
 
 ### 11. Property-Based Tests
 
-- [ ] 11.1 Write property test for timestamp filename consistency (Property 1)
-- [ ] 11.2 Write property test for archive file content preservation (Property 2)
-- [ ] 11.3 Write property test for JWT payload round-trip (Property 3)
-- [ ] 11.4 Write property test for discount sum invariant (Property 4)
-- [ ] 11.5 Write property test for grosz integer invariant (Property 5)
-- [ ] 11.6 Write property test for JSON export round-trip (Property 6)
+- [x] 11.1 Write property test for timestamp filename consistency (Property 1)
+- [x] 11.2 Write property test for archive file content preservation (Property 2)
+- [x] 11.3 Write property test for JWT payload round-trip (Property 3)
+- [x] 11.4 Write property test for discount sum invariant (Property 4)
+- [x] 11.5 Write property test for grosz integer invariant (Property 5)
+- [x] 11.6 Write property test for JSON export round-trip (Property 6)
 
 _Requirements: 1.1, 1.3, 1.5, 2.1, 2.4, 2.6, 8.1, 8.2, 8.5_
 
