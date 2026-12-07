@@ -47,11 +47,11 @@ _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
 ### 5. Receipt Archiver
 
-- [ ] 5.1 Implement `IReceiptArchiver.Archive` that copies source file to archive folder
-- [ ] 5.2 Implement Unix timestamp filename generation from `zakSprzed` using Europe/Warsaw timezone
-- [ ] 5.3 Implement `Exists` check and skip-if-exists logic
-- [ ] 5.4 Write property tests for timestamp consistency (including DST edge cases)
-- [ ] 5.5 Write property tests for file content preservation
+- [x] 5.1 Implement `IReceiptArchiver.Archive` that copies source file to archive folder
+- [x] 5.2 Implement Unix timestamp filename generation from `zakSprzed` using Europe/Warsaw timezone
+- [x] 5.3 Implement `Exists` check and skip-if-exists logic
+- [x] 5.4 Write property tests for timestamp consistency (including DST edge cases)
+- [x] 5.5 Write property tests for file content preservation
 
 _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
 
