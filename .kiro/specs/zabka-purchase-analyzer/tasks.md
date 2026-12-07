@@ -67,11 +67,11 @@ _Requirements: 4.1, 4.2, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4, 5.5_
 
 ### 7. Nutrition Client and OCR
 
-- [ ] 7.1 Define `INutritionClient` interface with Get and Upsert methods
-- [ ] 7.2 Implement `LocalNutritionClient` that wraps `INutritionRepository` (MVP: no remote fallback)
-- [ ] 7.3 Define `IOcrService` interface for nutrition table OCR
-- [ ] 7.4 Implement stub `IOcrService` that returns not-implemented error (OCR integration deferred)
-- [ ] 7.5 Write unit tests for nutrition client upsert behaviour
+- [x] 7.1 Define `INutritionClient` interface with Get and Upsert methods
+- [x] 7.2 Implement `LocalNutritionClient` that wraps `INutritionRepository` (MVP: no remote fallback)
+- [x] 7.3 Define `IOcrService` interface for nutrition table OCR
+- [x] 7.4 Implement stub `IOcrService` that returns not-implemented error (OCR integration deferred)
+- [x] 7.5 Write unit tests for nutrition client upsert behaviour
 
 _Requirements: 6.3, 6.5, 7.1, 7.2, 7.4_
 
