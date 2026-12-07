@@ -33,7 +33,7 @@ public class SpendAnalyticsTests
 
     private static (string DbPath, string ConnectionString, IReceiptRepository Repository) CreateRepository()
     {
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-analytics-spend-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-analytics-spend-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
 
         var initializer = new DbInitializer();

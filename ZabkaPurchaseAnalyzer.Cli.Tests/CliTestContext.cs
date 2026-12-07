@@ -21,7 +21,7 @@ internal sealed class CliTestContext : IDisposable
 
     public CliTestContext()
     {
-        _root = Path.Combine(Path.GetTempPath(), "zabka-cli-tests", Guid.NewGuid().ToString("N"));
+        _root = Path.Combine(Directory.GetCurrentDirectory(), "zabka-cli-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_root);
 
         var dbPath = Path.Combine(_root, "test.db");

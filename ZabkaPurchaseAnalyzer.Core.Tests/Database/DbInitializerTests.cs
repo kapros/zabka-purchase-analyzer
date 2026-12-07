@@ -1,6 +1,5 @@
 namespace ZabkaPurchaseAnalyzer.Core.Tests.Database;
 
-using System.Threading;
 using Microsoft.Data.Sqlite;
 using ZabkaPurchaseAnalyzer.Core.Database;
 using ZabkaPurchaseAnalyzer.Core.Errors;
@@ -11,8 +10,8 @@ public class DbInitializerTests
     [Fact]
     public void Initialize_CreateDatabase_WhenDatabaseDoesNotExist_ShouldSucceed()
     {
-        // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-init-{Guid.NewGuid()}.db");
+        // Arrange - tear down any database left behind by a previous run
+        var dbPath = PrepareDatabasePath("test-init");
         var connectionString = $"Data Source={dbPath}";
         var initializer = new DbInitializer();
 
@@ -22,17 +21,13 @@ public class DbInitializerTests
         // Assert
         result.IsOk.Should().BeTrue();
         File.Exists(dbPath).Should().BeTrue();
-
-        // Cleanup - SQLite might hold locks briefly after close, so wait a bit
-        Thread.Sleep(500);
-        File.Delete(dbPath);
     }
 
     [Fact]
     public void Initialize_CreateDatabase_WhenDatabaseAlreadyExists_ShouldSucceed()
     {
-        // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-exists-{Guid.NewGuid()}.db");
+        // Arrange - tear down any database left behind by a previous run
+        var dbPath = PrepareDatabasePath("test-exists");
         var connectionString = $"Data Source={dbPath}";
 
         // Create empty database file first
@@ -46,16 +41,13 @@ public class DbInitializerTests
 
         // Assert
         result.IsOk.Should().BeTrue();
-
-        // Cleanup
-        File.Delete(dbPath);
     }
 
     [Fact]
     public void Initialize_CreateTables_WhenInitializingDatabase_ShouldCreateAllTables()
     {
-        // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-tables-{Guid.NewGuid()}.db");
+        // Arrange - tear down any database left behind by a previous run
+        var dbPath = PrepareDatabasePath("test-tables");
         var connectionString = $"Data Source={dbPath}";
         var initializer = new DbInitializer();
 
@@ -78,16 +70,13 @@ public class DbInitializerTests
             var reader = command.ExecuteReader();
             reader.Read().Should().BeTrue($"Table {tableName} should exist");
         }
-
-        // Cleanup
-        File.Delete(dbPath);
     }
 
     [Fact]
     public void Initialize_CreateIndexes_WhenInitializingDatabase_ShouldCreateIndexes()
     {
-        // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-indexes-{Guid.NewGuid()}.db");
+        // Arrange - tear down any database left behind by a previous run
+        var dbPath = PrepareDatabasePath("test-indexes");
         var connectionString = $"Data Source={dbPath}";
         var initializer = new DbInitializer();
 
@@ -112,16 +101,13 @@ public class DbInitializerTests
         }
 
         indexesFound.Should().Be(2, "both indexes should exist");
-
-        // Cleanup
-        File.Delete(dbPath);
     }
 
     [Fact]
     public void Initialize_ScraperState_WhenInitializingDatabase_ShouldInsertDefaultState()
     {
-        // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-state-{Guid.NewGuid()}.db");
+        // Arrange - tear down any database left behind by a previous run
+        var dbPath = PrepareDatabasePath("test-state");
         var connectionString = $"Data Source={dbPath}";
         var initializer = new DbInitializer();
 
@@ -141,16 +127,13 @@ public class DbInitializerTests
 
         resultValue.Should().NotBeNull();
         resultValue.ToString().Should().Be("0");
-
-        // Cleanup
-        File.Delete(dbPath);
     }
 
     [Fact]
     public void Initialize_Idempotent_WhenCalledMultipleTimes_ShouldSucceed()
     {
-        // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-idempotent-{Guid.NewGuid()}.db");
+        // Arrange - tear down any database left behind by a previous run
+        var dbPath = PrepareDatabasePath("test-idempotent");
         var connectionString = $"Data Source={dbPath}";
         var initializer = new DbInitializer();
 
@@ -161,10 +144,6 @@ public class DbInitializerTests
         // Assert
         result1.IsOk.Should().BeTrue();
         result2.IsOk.Should().BeTrue();
-
-        // Cleanup - SQLite might hold locks briefly after close, so wait a bit
-        Thread.Sleep(500);
-        File.Delete(dbPath);
     }
 
     [Fact]
@@ -180,5 +159,33 @@ public class DbInitializerTests
         // Assert
         result.IsOk.Should().BeFalse();
         result.Error!.Message.Should().Contain("Failed to initialize database");
+    }
+
+    /// <summary>
+    /// Builds a stable database path in the current directory and removes any database
+    /// left behind by a previous test run so the test starts from a clean state.
+    /// </summary>
+    private static string PrepareDatabasePath(string name)
+    {
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"{name}.db");
+        TearDownDatabase(dbPath);
+        return dbPath;
+    }
+
+    /// <summary>
+    /// Deletes the database file and its SQLite sidecar files, releasing any pooled
+    /// connections first so Windows file locks do not block deletion.
+    /// </summary>
+    private static void TearDownDatabase(string dbPath)
+    {
+        SqliteConnection.ClearAllPools();
+
+        foreach (var candidate in new[] { dbPath, $"{dbPath}-journal", $"{dbPath}-wal", $"{dbPath}-shm" })
+        {
+            if (File.Exists(candidate))
+            {
+                File.Delete(candidate);
+            }
+        }
     }
 }

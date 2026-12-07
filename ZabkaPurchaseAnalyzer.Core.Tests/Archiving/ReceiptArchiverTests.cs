@@ -281,7 +281,7 @@ public class ReceiptArchiverTests : IDisposable
 
     private string CreateTempDirectory()
     {
-        var directory = Path.Combine(Path.GetTempPath(), $"zabka-archive-{Guid.NewGuid()}");
+        var directory = Path.Combine(Directory.GetCurrentDirectory(), $"zabka-archive-{Guid.NewGuid()}");
         Directory.CreateDirectory(directory);
         _tempDirectories.Add(directory);
         return directory;

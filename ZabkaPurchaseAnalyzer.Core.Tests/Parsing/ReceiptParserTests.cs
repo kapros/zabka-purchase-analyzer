@@ -172,7 +172,7 @@ public class ReceiptParserTests : IDisposable
     public void Parse_WithNonExistentFile_ShouldReturnParseError()
     {
         // Arrange
-        var filePath = Path.Combine(Path.GetTempPath(), $"missing-{Guid.NewGuid()}.json");
+        var filePath = Path.Combine(Directory.GetCurrentDirectory(), $"missing-{Guid.NewGuid()}.json");
 
         // Act
         var result = _parser.Parse(filePath);
@@ -521,7 +521,7 @@ public class ReceiptParserTests : IDisposable
 
     private string WriteTempFile(string content)
     {
-        var filePath = Path.Combine(Path.GetTempPath(), $"eparagon-{Guid.NewGuid()}.json");
+        var filePath = Path.Combine(Directory.GetCurrentDirectory(), $"eparagon-{Guid.NewGuid()}.json");
         File.WriteAllText(filePath, content);
         _tempFiles.Add(filePath);
         return filePath;

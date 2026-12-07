@@ -37,7 +37,7 @@ public class ReceiptRepositoryTests
     public void Exists_WhenReceiptExists_ShouldReturnTrue()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-exists-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-exists-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -73,7 +73,7 @@ public class ReceiptRepositoryTests
     public void Exists_WhenReceiptDoesNotExist_ShouldReturnFalse()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-notexists-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-notexists-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -97,7 +97,7 @@ public class ReceiptRepositoryTests
     public void Insert_WhenReceiptDoesNotExist_ShouldInsertSuccessfully()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-insert-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-insert-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -147,7 +147,7 @@ public class ReceiptRepositoryTests
     public void Insert_WhenReceiptAlreadyExists_ShouldReturnDatabaseError()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-duplicate-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-duplicate-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -185,7 +185,7 @@ public class ReceiptRepositoryTests
     public void Insert_WithLineItemsAndDiscounts_ShouldInsertAllRelatedData()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-full-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-full-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -251,7 +251,7 @@ public class ReceiptRepositoryTests
     public void GetAll_WhenNoReceipts_ShouldReturnEmptyList()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-empty-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-empty-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -275,7 +275,7 @@ public class ReceiptRepositoryTests
     public void GetAll_WithMultipleReceipts_ShouldReturnAllReceipts()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-multiple-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-multiple-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -321,7 +321,7 @@ public class ReceiptRepositoryTests
     public void GetByDateRange_WithMatchingReceipts_ShouldReturnFilteredReceipts()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-daterange-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-daterange-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -381,7 +381,7 @@ public class ReceiptRepositoryTests
     public void GetByDateRange_WithNoMatchingReceipts_ShouldReturnEmptyList()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-daterange-empty-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-daterange-empty-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -444,7 +444,7 @@ public class ReceiptRepositoryTests
     public void Exists_WithSameDocumentNumberDifferentStore_ShouldReturnFalse()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-different-store-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-different-store-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -479,7 +479,7 @@ public class ReceiptRepositoryTests
     public void Exists_WithDifferentDocumentNumberSameStore_ShouldReturnFalse()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-different-doc-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-different-doc-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database
@@ -514,7 +514,7 @@ public class ReceiptRepositoryTests
     public void GetAll_WithReceiptsIncludingLineItemsAndDiscounts_ShouldReturnCompleteReceipts()
     {
         // Arrange
-        var dbPath = Path.Combine(Path.GetTempPath(), $"test-repo-full-data-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"test-repo-full-data-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         
         // Initialize database

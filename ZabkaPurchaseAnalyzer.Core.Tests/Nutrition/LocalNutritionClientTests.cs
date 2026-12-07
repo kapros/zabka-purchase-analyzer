@@ -17,7 +17,7 @@ public class LocalNutritionClientTests : IDisposable
 
     private string CreateInitializedDatabase()
     {
-        var dbPath = Path.Combine(Path.GetTempPath(), $"nutr-client-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"nutr-client-{Guid.NewGuid()}.db");
         _dbPaths.Add(dbPath);
 
         var connectionString = $"Data Source={dbPath}";

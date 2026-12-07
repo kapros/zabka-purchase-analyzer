@@ -464,7 +464,7 @@ public class JsonExporterTests : IDisposable
 
     private string CreateTempDirectory()
     {
-        var directory = Path.Combine(Path.GetTempPath(), $"zabka-export-{Guid.NewGuid()}");
+        var directory = Path.Combine(Directory.GetCurrentDirectory(), $"zabka-export-{Guid.NewGuid()}");
         Directory.CreateDirectory(directory);
         _tempDirectories.Add(directory);
         return directory;

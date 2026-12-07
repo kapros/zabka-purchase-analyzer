@@ -62,7 +62,7 @@ public class DatabaseIntegrationTests : IDisposable
 
     private string CreateTestDatabasePath(string prefix)
     {
-        var dbPath = Path.Combine(Path.GetTempPath(), $"{prefix}-{Guid.NewGuid()}.db");
+        var dbPath = Path.Combine(Directory.GetCurrentDirectory(), $"{prefix}-{Guid.NewGuid()}.db");
         _dbPaths.Add(dbPath);
         return dbPath;
     }
@@ -113,7 +113,7 @@ public class DatabaseIntegrationTests : IDisposable
     public void Initialize_CreateDatabase_WhenDirectoryDoesNotExist_ShouldCreateDirectory()
     {
         // Arrange
-        var tempDir = Path.Combine(Path.GetTempPath(), $"test-dir-{Guid.NewGuid()}");
+        var tempDir = Path.Combine(Directory.GetCurrentDirectory(), $"test-dir-{Guid.NewGuid()}");
         var dbPath = Path.Combine(tempDir, $"test-{Guid.NewGuid()}.db");
         var connectionString = $"Data Source={dbPath}";
         var initializer = new DbInitializer();
