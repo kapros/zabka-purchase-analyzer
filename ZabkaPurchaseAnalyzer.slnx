@@ -3,4 +3,5 @@
   <Project Path="ZabkaPurchaseAnalyzer.Cli.Tests/ZabkaPurchaseAnalyzer.Cli.Tests.csproj" />
   <Project Path="ZabkaPurchaseAnalyzer.Core.Tests/ZabkaPurchaseAnalyzer.Core.Tests.csproj" />
   <Project Path="ZabkaPurchaseAnalyzer.Core/ZabkaPurchaseAnalyzer.Core.csproj" />
+  <Project Path="ZabkaPurchaseAnalyzer.Agent/ZabkaPurchaseAnalyzer.Agent.csproj" />
 </Solution>
