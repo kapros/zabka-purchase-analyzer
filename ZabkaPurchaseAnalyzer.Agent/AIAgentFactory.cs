@@ -95,9 +95,9 @@ public sealed class AIAgentFactory : IAIAgentFactory
 
         if (provider == "ollama")
         {
-            throw new NotSupportedException(
-                "Ollama is not wired up yet. Reference the Microsoft.Extensions.AI.Ollama package " +
-                "and add an Ollama client case to AIAgentFactory.BuildChatClient.");
+            ArgumentException.ThrowIfNullOrEmpty(_options.Endpoint);
+            var ollamaChatClient = new OllamaChatClient(new Uri(_options.Endpoint), _options.Model);
+            return ollamaChatClient;
         }
 
         throw new NotSupportedException(
