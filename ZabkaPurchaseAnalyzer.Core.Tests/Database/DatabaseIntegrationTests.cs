@@ -244,7 +244,7 @@ public class DatabaseIntegrationTests : IDisposable
     public void Initialize_InvalidDatabasePath_ShouldReturnError()
     {
         // Arrange
-        var invalidConnectionString = "Data Source=\\invalid\\path\\with<invalid>chars.db";
+        var invalidConnectionString = $"Data Source={Path.GetTempPath()}";
         var initializer = new DbInitializer();
 
         // Act
