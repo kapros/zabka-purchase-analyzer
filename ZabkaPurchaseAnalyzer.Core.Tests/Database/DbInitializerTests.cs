@@ -150,7 +150,7 @@ public class DbInitializerTests
     public void Initialize_InvalidConnectionString_ShouldReturnError()
     {
         // Arrange
-        var invalidConnectionString = "Data Source=\\invalid\\path\\with\\invalid\\characters<>.db";
+        var invalidConnectionString = $"Data Source={Path.GetTempPath()}";
         var initializer = new DbInitializer();
 
         // Act
