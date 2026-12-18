@@ -46,6 +46,53 @@ public sealed class DatabaseTools
     }
 
     /// <summary>
+    /// Returns purchases for a specified period, formatted as PLN.
+    /// </summary>
+    /// <param name="count">Number of periods. Default 1 means the most recent period.</param>
+    /// <param name="period">Period unit: "day"/"days", "week"/"weeks", "month"/"months".
+    /// Defaults to "day" if not specified.</param>
+    /// <returns>A human-readable summary of purchases for the given period.</>
+    [Description("Get purchases for a period. count is the number of periods, period is day/days, week/weeks, or month/months. Weeks and months start from the most recent Monday.")]
+    public string GetPurchasesByPeriod(int count = 1, string? period = null)
+    {
+        // Default period to "day" if not specified
+        if (period == null)
+        {
+            period = "day";
+        }
+
+        var unit = DatePeriodHelpers.ResolvePeriodUnit(period);
+        if (!unit.HasValue)
+        {
+            return "Invalid period. Use day/days, week/weeks, or month/months.";
+        }
+
+        var (from, to) = DatePeriodHelpers.GetPeriodRange(count, unit.Value);
+        var fromW = DatePeriodHelpers.StartOfWarsawDay(from);
+        var toW = DatePeriodHelpers.EndOfWarsawDay(to);
+
+        var fromDt = new DateTimeOffset(new DateTime(fromW.Year, fromW.Month, fromW.Day, 0, 0, 0, DateTimeKind.Unspecified));
+        var toDt = new DateTimeOffset(new DateTime(toW.Year, toW.Month, toW.Day, 23, 59, 59, DateTimeKind.Unspecified));
+        var result = _receiptRepository.GetByDateRange(fromDt, toDt);
+        if (!result.IsOk)
+        {
+            return "Unable to read receipts from the database: " + result.Error!.Message;
+        }
+
+        var receipts = result.Ok!;
+        if (receipts.Count == 0)
+        {
+            return "No receipts found for the last " + count + " " + DatePeriodHelpers.FormatUnit(unit, count) + ".";
+        }
+
+        var totalGrosz = receipts.Sum(r => r.TotalGrosz);
+        var lines = receipts
+            .OrderByDescending(r => r.SaleTimestamp)
+            .Select(r => "- " + r.SaleTimestamp.ToString("yyyy-MM-dd") + " | " + FormatPln(r.TotalGrosz) + " | " + r.LineItems.Count + " item(s)");
+        return "Purchases for the last " + count + " " + DatePeriodHelpers.FormatUnit(unit, count) + " (" + from.ToString("yyyy-MM-dd") + " to " + to.ToString("yyyy-MM-dd") + "): " + receipts.Count + " receipt(s), totaling " + FormatPln(totalGrosz) + ".\n" + string.Join("\n", lines);
+    }
+
+    /// <summary>
     /// Returns the most recent receipts in the database.
     /// </summary>
     /// <param name="count">The maximum number of recent receipts to return (default: 5).</param>
