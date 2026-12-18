@@ -45,32 +45,44 @@ public sealed class AIAgentFactory : IAIAgentFactory
         var chatClient = BuildChatClient();
         var loggerFactory = _services.GetRequiredService<ILoggerFactory>();
 
-        var tools = new List<AITool>
-        {
-            AIFunctionFactory.Create((Func<string>)_tools.GetTotalSpend, new AIFunctionFactoryOptions
-            {
-                Name = "get_total_spend",
-                Description = "Get the total amount spent across all receipts in the database."
-            }),
-            AIFunctionFactory.Create((Func<int, string>)_tools.GetRecentReceipts, new AIFunctionFactoryOptions
-            {
-                Name = "get_recent_receipts",
-                Description = "Get the most recent receipts from the database."
-            }),
-            AIFunctionFactory.Create((Func<string, string, string>)_tools.GetReceiptsByDateRange, new AIFunctionFactoryOptions
-            {
-                Name = "get_receipts_by_date_range",
-                Description = "Get receipts within a date range. from and to are yyyy-MM-dd dates."
-            }),
-        };
+        var tools = CreateTools(_tools);
 
         return chatClient.AsAIAgent(
             instructions: _options.Instructions,
             name: "ZabkaPurchaseAnalyzerAgent",
             description: "An agent that reads Żabka purchase data from the local SQLite database.",
-            tools: tools,
+            tools: tools.ToList(),
             loggerFactory: loggerFactory,
             services: _services);
+    }
+
+    /// <summary>
+    /// Creates the <see cref="AITool"/> definitions exposed to the agent.
+    /// </summary>
+    /// <param name="databaseTools">The database tools instance backing the functions.</param>
+    /// <returns>The list of AI tools.</returns>
+    public static IReadOnlyList<AITool> CreateTools(DatabaseTools databaseTools)
+    {
+        ArgumentNullException.ThrowIfNull(databaseTools);
+
+        return new List<AITool>
+        {
+            AIFunctionFactory.Create((Func<string, int, string>)databaseTools.GetReceiptsByDateRange, new AIFunctionFactoryOptions
+            {
+                Name = "get_receipts_by_date_range",
+                Description = "Get receipts for a period. period is mandatory (day, days, week, weeks, month, months, or year). Singular (day, week, month, year) returns only that period; plural (days, weeks, months) returns from count periods ago through today."
+            }),
+            AIFunctionFactory.Create((Func<string, int, string>)databaseTools.GetTotalSpendByDateRange, new AIFunctionFactoryOptions
+            {
+                Name = "get_total_spend_by_date_range",
+                Description = "Get total spend for a period using spend analytics. period is mandatory (day, days, week, weeks, month, months, or year). Singular (day, week, month, year) returns only that period; plural (days, weeks, months) returns from count periods ago through today."
+            }),
+            AIFunctionFactory.Create((Func<string, int, int, string>)databaseTools.GetMostPurchasedByDateRange, new AIFunctionFactoryOptions
+            {
+                Name = "get_most_purchased_by_date_range",
+                Description = "Get the most frequently purchased products for a period. period is mandatory (day, days, week, weeks, month, months, or year). Singular (day, week, month, year) returns only that period; plural (days, weeks, months) returns from count periods ago through today."
+            }),
+        };
     }
 
     private IChatClient BuildChatClient()

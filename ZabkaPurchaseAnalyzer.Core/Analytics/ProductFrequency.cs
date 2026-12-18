@@ -1,6 +1,7 @@
 namespace ZabkaPurchaseAnalyzer.Core.Analytics;
 
 using Microsoft.Data.Sqlite;
+using ZabkaPurchaseAnalyzer.Core.Database;
 using ZabkaPurchaseAnalyzer.Core.Domain;
 using ZabkaPurchaseAnalyzer.Core.Errors;
 
@@ -17,23 +18,18 @@ public sealed class ProductFrequency : IProductFrequency
     /// <param name="connectionString">The SQLite database connection string.</param>
     public ProductFrequency(string connectionString)
     {
-        ArgumentNullException.ThrowIfNull(connectionString);
-
-        var builder = new SqliteConnectionStringBuilder(connectionString);
-        var dbPath = Path.GetFullPath(builder.DataSource);
-
-        _connectionString = $"Data Source={dbPath};Mode=ReadWriteCreate;Cache=Shared";
+        _connectionString = SqliteConnectionHelpers.NormalizeConnectionString(connectionString);
     }
 
     /// <inheritdoc/>
-    public Result<IReadOnlyList<ProductRank>, DatabaseError> GetTopProducts(int limit)
-        => GetProducts(limit, descending: true);
+    public Result<IReadOnlyList<ProductRank>, DatabaseError> GetTopProducts(int limit, DateTimeOffset? from = null, DateTimeOffset? to = null)
+        => GetProducts(limit, descending: true, from, to);
 
     /// <inheritdoc/>
-    public Result<IReadOnlyList<ProductRank>, DatabaseError> GetLeastProducts(int limit)
-        => GetProducts(limit, descending: false);
+    public Result<IReadOnlyList<ProductRank>, DatabaseError> GetLeastProducts(int limit, DateTimeOffset? from = null, DateTimeOffset? to = null)
+        => GetProducts(limit, descending: false, from, to);
 
-    private Result<IReadOnlyList<ProductRank>, DatabaseError> GetProducts(int limit, bool descending)
+    private Result<IReadOnlyList<ProductRank>, DatabaseError> GetProducts(int limit, bool descending, DateTimeOffset? from, DateTimeOffset? to)
     {
         if (limit <= 0)
         {
@@ -46,10 +42,17 @@ public sealed class ProductFrequency : IProductFrequency
             connection.Open();
 
             using var command = connection.CreateCommand();
+            var whereClause = SqliteConnectionHelpers.BuildTimestampRangeWhereClause(
+                command,
+                "r.sale_timestamp",
+                from,
+                to);
+
             command.CommandText = $@"
-                SELECT MIN(name) AS product_name, SUM(quantity) AS total_quantity
-                FROM line_items
-                GROUP BY name COLLATE NOCASE
+                SELECT MIN(li.name) AS product_name, SUM(li.quantity) AS total_quantity
+                FROM line_items li
+                INNER JOIN receipts r ON r.id = li.receipt_id{whereClause}
+                GROUP BY li.name COLLATE NOCASE
                 ORDER BY total_quantity {(descending ? "DESC" : "ASC")}, product_name ASC
                 LIMIT @limit";
 

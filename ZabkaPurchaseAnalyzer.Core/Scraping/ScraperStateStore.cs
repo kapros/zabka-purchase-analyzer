@@ -1,6 +1,7 @@
 namespace ZabkaPurchaseAnalyzer.Core.Scraping;
 
 using Microsoft.Data.Sqlite;
+using ZabkaPurchaseAnalyzer.Core.Database;
 using ZabkaPurchaseAnalyzer.Core.Errors;
 
 /// <summary>
@@ -22,30 +23,7 @@ public sealed class ScraperStateStore : IScraperStateStore
     /// <param name="connectionString">The SQLite database connection string.</param>
     public ScraperStateStore(string connectionString)
     {
-        ArgumentNullException.ThrowIfNull(connectionString);
-
-        var builder = new SqliteConnectionStringBuilder(connectionString);
-        var dbPath = Path.GetFullPath(builder.DataSource);
-
-        // Ensure the database directory exists; failures surface as SQLite errors on Open().
-        try
-        {
-            var directory = Path.GetDirectoryName(dbPath);
-            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-        }
-        catch (IOException)
-        {
-            // Directory creation failure will be caught by SQLite on Open()
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Access denied will be caught by SQLite on Open()
-        }
-
-        _connectionString = $"Data Source={dbPath};Mode=ReadWriteCreate;Cache=Shared";
+        _connectionString = SqliteConnectionHelpers.NormalizeConnectionString(connectionString, ensureDirectory: true);
     }
 
     /// <inheritdoc/>

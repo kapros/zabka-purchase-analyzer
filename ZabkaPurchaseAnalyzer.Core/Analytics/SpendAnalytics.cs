@@ -2,6 +2,7 @@ namespace ZabkaPurchaseAnalyzer.Core.Analytics;
 
 using System.Globalization;
 using Microsoft.Data.Sqlite;
+using ZabkaPurchaseAnalyzer.Core.Database;
 using ZabkaPurchaseAnalyzer.Core.Domain;
 using ZabkaPurchaseAnalyzer.Core.Errors;
 
@@ -18,12 +19,7 @@ public sealed class SpendAnalytics : ISpendAnalytics
     /// <param name="connectionString">The SQLite database connection string.</param>
     public SpendAnalytics(string connectionString)
     {
-        ArgumentNullException.ThrowIfNull(connectionString);
-
-        var builder = new SqliteConnectionStringBuilder(connectionString);
-        var dbPath = Path.GetFullPath(builder.DataSource);
-
-        _connectionString = $"Data Source={dbPath};Mode=ReadWriteCreate;Cache=Shared";
+        _connectionString = SqliteConnectionHelpers.NormalizeConnectionString(connectionString);
     }
 
     /// <inheritdoc/>
@@ -49,26 +45,12 @@ public sealed class SpendAnalytics : ISpendAnalytics
             connection.Open();
 
             using var command = connection.CreateCommand();
-            var sql = "SELECT sale_timestamp, total_grosz FROM receipts";
-
-            if (from.HasValue && to.HasValue)
-            {
-                sql += " WHERE sale_timestamp >= @from AND sale_timestamp <= @to";
-                command.Parameters.AddWithValue("@from", from.Value.ToString("O"));
-                command.Parameters.AddWithValue("@to", to.Value.ToString("O"));
-            }
-            else if (from.HasValue)
-            {
-                sql += " WHERE sale_timestamp >= @from";
-                command.Parameters.AddWithValue("@from", from.Value.ToString("O"));
-            }
-            else if (to.HasValue)
-            {
-                sql += " WHERE sale_timestamp <= @to";
-                command.Parameters.AddWithValue("@to", to.Value.ToString("O"));
-            }
-
-            command.CommandText = sql;
+            var whereClause = SqliteConnectionHelpers.BuildTimestampRangeWhereClause(
+                command,
+                "sale_timestamp",
+                from,
+                to);
+            command.CommandText = "SELECT sale_timestamp, total_grosz FROM receipts" + whereClause;
 
             var groups = new Dictionary<(int Year, int Period), (long TotalGrosz, int TransactionCount)>();
 

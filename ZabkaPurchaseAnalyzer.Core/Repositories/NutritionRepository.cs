@@ -1,6 +1,7 @@
 namespace ZabkaPurchaseAnalyzer.Core;
 
 using Microsoft.Data.Sqlite;
+using ZabkaPurchaseAnalyzer.Core.Database;
 using ZabkaPurchaseAnalyzer.Core.Domain;
 using ZabkaPurchaseAnalyzer.Core.Errors;
 
@@ -17,30 +18,7 @@ public sealed class NutritionRepository : INutritionRepository
     /// <param name="connectionString">The SQLite database connection string.</param>
     public NutritionRepository(string connectionString)
     {
-        ArgumentNullException.ThrowIfNull(connectionString);
-
-        var builder = new SqliteConnectionStringBuilder(connectionString);
-        var dbPath = Path.GetFullPath(builder.DataSource);
-        
-        // Ensure directory exists
-        try
-        {
-            var directory = Path.GetDirectoryName(dbPath);
-            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-        }
-        catch (IOException)
-        {
-            // Directory creation failure will be caught by SQLite on Open()
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Access denied will be caught by SQLite on Open()
-        }
-
-        _connectionString = $@"Data Source={dbPath};Mode=ReadWriteCreate;Cache=Shared";
+        _connectionString = SqliteConnectionHelpers.NormalizeConnectionString(connectionString, ensureDirectory: true);
     }
 
     /// <inheritdoc/>

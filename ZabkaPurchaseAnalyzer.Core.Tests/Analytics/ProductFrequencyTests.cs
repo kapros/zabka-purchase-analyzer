@@ -46,11 +46,22 @@ public class ProductFrequencyTests
         IReceiptRepository repository,
         long documentNumber,
         params LineItem[] lineItems)
+        => InsertReceipt(
+            repository,
+            documentNumber,
+            new DateTimeOffset(2024, 1, 1, 12, 0, 0, TimeSpan.Zero).AddMinutes(documentNumber),
+            lineItems);
+
+    private static void InsertReceipt(
+        IReceiptRepository repository,
+        long documentNumber,
+        DateTimeOffset saleTimestamp,
+        params LineItem[] lineItems)
     {
         var receipt = new Receipt(
             DocumentNumber: documentNumber,
             StoreId: "STORE001",
-            SaleTimestamp: new DateTimeOffset(2024, 1, 1, 12, 0, 0, TimeSpan.Zero).AddMinutes(documentNumber),
+            SaleTimestamp: saleTimestamp,
             TotalGrosz: lineItems.Sum(item => item.GrossTotalGrosz),
             LineItems: lineItems,
             Discounts: new List<Discount>());
@@ -238,5 +249,58 @@ public class ProductFrequencyTests
         // Assert
         result.IsOk.Should().BeFalse();
         result.Error.Should().BeOfType<DatabaseError>();
+    }
+
+    [Fact]
+    public void GetTopProducts_WithDateRange_ShouldFilterByReceiptTimestamp()
+    {
+        // Arrange
+        var context = CreateRepository();
+
+        InsertReceipt(context.Repository, 1, new DateTimeOffset(2024, 1, 5, 10, 0, 0, TimeSpan.Zero), Item("Chleb", 10m));
+        InsertReceipt(context.Repository, 2, new DateTimeOffset(2024, 2, 10, 10, 0, 0, TimeSpan.Zero), Item("Mleko", 3m));
+        InsertReceipt(context.Repository, 3, new DateTimeOffset(2024, 2, 20, 10, 0, 0, TimeSpan.Zero), Item("Mleko", 2m), Item("Kawa", 1m));
+
+        var frequency = new ProductFrequency(context.ConnectionString);
+        var from = new DateTimeOffset(2024, 2, 1, 0, 0, 0, TimeSpan.Zero);
+        var to = new DateTimeOffset(2024, 2, 28, 23, 59, 59, TimeSpan.Zero);
+
+        // Act
+        var result = frequency.GetTopProducts(10, from, to);
+
+        // Assert
+        result.IsOk.Should().BeTrue();
+        result.Ok!.Should().HaveCount(2);
+        result.Ok![0].Should().Be(new ProductRank("Mleko", 5m));
+        result.Ok![1].Should().Be(new ProductRank("Kawa", 1m));
+
+        // Cleanup
+        DeleteDatabaseFile(context.DbPath);
+    }
+
+    [Fact]
+    public void GetLeastProducts_WithDateRange_ShouldFilterByReceiptTimestamp()
+    {
+        // Arrange
+        var context = CreateRepository();
+
+        InsertReceipt(context.Repository, 1, new DateTimeOffset(2024, 1, 5, 10, 0, 0, TimeSpan.Zero), Item("Sok", 1m));
+        InsertReceipt(context.Repository, 2, new DateTimeOffset(2024, 2, 10, 10, 0, 0, TimeSpan.Zero), Item("Mleko", 3m), Item("Kawa", 2m));
+
+        var frequency = new ProductFrequency(context.ConnectionString);
+        var from = new DateTimeOffset(2024, 2, 1, 0, 0, 0, TimeSpan.Zero);
+        var to = new DateTimeOffset(2024, 2, 28, 23, 59, 59, TimeSpan.Zero);
+
+        // Act
+        var result = frequency.GetLeastProducts(10, from, to);
+
+        // Assert
+        result.IsOk.Should().BeTrue();
+        result.Ok!.Should().HaveCount(2);
+        result.Ok![0].Should().Be(new ProductRank("Kawa", 2m));
+        result.Ok![1].Should().Be(new ProductRank("Mleko", 3m));
+
+        // Cleanup
+        DeleteDatabaseFile(context.DbPath);
     }
 }

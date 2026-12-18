@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ZabkaPurchaseAnalyzer.Core;
+using ZabkaPurchaseAnalyzer.Core.Analytics;
 
 namespace ZabkaPurchaseAnalyzer.Agent;
 
@@ -37,7 +38,24 @@ public static class AgentServiceCollectionExtensions
             return new ReceiptRepository(connectionString);
         });
 
-        services.AddSingleton<DatabaseTools>();
+        services.AddSingleton<ISpendAnalytics>(sp =>
+        {
+            var connectionString = ResolveConnectionString(sp);
+            return new SpendAnalytics(connectionString);
+        });
+
+        services.AddSingleton<IProductFrequency>(sp =>
+        {
+            var connectionString = ResolveConnectionString(sp);
+            return new ProductFrequency(connectionString);
+        });
+
+        services.AddSingleton<IPurchaseQueryService>(sp => new PurchaseQueryService(
+            sp.GetRequiredService<IReceiptRepository>(),
+            sp.GetRequiredService<ISpendAnalytics>(),
+            sp.GetRequiredService<IProductFrequency>()));
+
+        services.AddSingleton(sp => new DatabaseTools(sp.GetRequiredService<IPurchaseQueryService>()));
 
         services.AddSingleton<IAIAgentFactory, AIAgentFactory>();
 
@@ -52,6 +70,9 @@ public static class AgentServiceCollectionExtensions
         {
             Options = sp.GetRequiredService<AgentOptions>(),
             ReceiptRepository = sp.GetRequiredService<IReceiptRepository>(),
+            SpendAnalytics = sp.GetRequiredService<ISpendAnalytics>(),
+            ProductFrequency = sp.GetRequiredService<IProductFrequency>(),
+            PurchaseQueryService = sp.GetRequiredService<IPurchaseQueryService>(),
             Tools = sp.GetRequiredService<DatabaseTools>(),
             AgentFactory = sp.GetRequiredService<IAIAgentFactory>(),
         };

@@ -1,6 +1,7 @@
 namespace ZabkaPurchaseAnalyzer.Core;
 
 using Microsoft.Data.Sqlite;
+using ZabkaPurchaseAnalyzer.Core.Database;
 using ZabkaPurchaseAnalyzer.Core.Domain;
 using ZabkaPurchaseAnalyzer.Core.Errors;
 
@@ -17,34 +18,7 @@ public sealed class ReceiptRepository : IReceiptRepository
     /// <param name="connectionString">The SQLite database connection string.</param>
     public ReceiptRepository(string connectionString)
     {
-        ArgumentNullException.ThrowIfNull(connectionString);
-        // Parse the connection string to extract the database file path
-        var builder = new SqliteConnectionStringBuilder(connectionString);
-        var dbPath = builder.DataSource;
-        
-        // Normalize the path
-        var fullPath = Path.GetFullPath(dbPath);
-        
-        // Only try to create the directory if it's a valid local path
-        try
-        {
-            var directory = Path.GetDirectoryName(fullPath);
-            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-        }
-        catch (IOException)
-        {
-            // Ignore directory creation errors - SQLite will fail on Open() with appropriate error
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Ignore access denied errors - SQLite will fail on Open() with appropriate error
-        }
-        
-        // Modify connection string to use ReadWriteCreate mode
-        _connectionString = $"Data Source={fullPath};Mode=ReadWriteCreate;Cache=Shared";
+        _connectionString = SqliteConnectionHelpers.NormalizeConnectionString(connectionString, ensureDirectory: true);
     }
 
     /// <inheritdoc/>
@@ -263,14 +237,15 @@ public sealed class ReceiptRepository : IReceiptRepository
 
             // Get receipts within date range
             using var receiptCommand = connection.CreateCommand();
-            receiptCommand.CommandText = @"
+            var whereClause = SqliteConnectionHelpers.BuildTimestampRangeWhereClause(
+                receiptCommand,
+                "sale_timestamp",
+                from,
+                to);
+            receiptCommand.CommandText = $@"
                 SELECT id, document_number, store_id, sale_timestamp, total_grosz
-                FROM receipts
-                WHERE sale_timestamp >= @from AND sale_timestamp <= @to
+                FROM receipts{whereClause}
                 ORDER BY sale_timestamp DESC";
-
-            receiptCommand.Parameters.AddWithValue("@from", from.ToString("O"));
-            receiptCommand.Parameters.AddWithValue("@to", to.ToString("O"));
 
             using var receiptReader = receiptCommand.ExecuteReader();
 

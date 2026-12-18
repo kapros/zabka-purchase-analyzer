@@ -1,4 +1,5 @@
 using ZabkaPurchaseAnalyzer.Core;
+using ZabkaPurchaseAnalyzer.Core.Analytics;
 
 namespace ZabkaPurchaseAnalyzer.Agent;
 
@@ -10,6 +11,9 @@ public sealed class AgentDependencies
 {
     public required AgentOptions Options { get; init; }
     public required IReceiptRepository ReceiptRepository { get; init; }
+    public required ISpendAnalytics SpendAnalytics { get; init; }
+    public required IProductFrequency ProductFrequency { get; init; }
+    public required IPurchaseQueryService PurchaseQueryService { get; init; }
     public required DatabaseTools Tools { get; init; }
     public required IAIAgentFactory AgentFactory { get; init; }
 }

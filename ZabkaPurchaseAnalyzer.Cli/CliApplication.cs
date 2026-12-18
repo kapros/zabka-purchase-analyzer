@@ -635,8 +635,7 @@ public sealed class CliApplication
 
     private void Error(string message) => _output.WriteLine($"Error: {message}");
 
-    private static string FormatPln(int grosz) =>
-        (grosz / 100m).ToString("0.00", CultureInfo.InvariantCulture);
+    private static string FormatPln(int grosz) => CurrencyFormatter.FormatPln(grosz);
 
     private static bool TryParseDecimal(string? value, out decimal result)
     {
