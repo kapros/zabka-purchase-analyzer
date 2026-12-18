@@ -82,6 +82,16 @@ public sealed class AIAgentFactory : IAIAgentFactory
                 Name = "get_most_purchased_by_date_range",
                 Description = "Get the most frequently purchased products for a period. period is mandatory (day, days, week, weeks, month, months, or year). Singular (day, week, month, year) returns only that period; plural (days, weeks, months) returns from count periods ago through today."
             }),
+            AIFunctionFactory.Create((Func<string>)databaseTools.GetDatabaseSchema, new AIFunctionFactoryOptions
+            {
+                Name = "get_database_schema",
+                Description = "Get the schema of the SQLite database. Returns table names and column definitions."
+            }),
+            AIFunctionFactory.Create((Func<string, string>)databaseTools.ExecuteQuery, new AIFunctionFactoryOptions
+            {
+                Name = "execute_query",
+                Description = "Execute an arbitrary SQL query against the database. Results are returned as a JSON array of objects. Each object has column names as keys. Use this tool for ad-hoc queries not covered by the specialized tools."
+            }),
         };
     }
 
