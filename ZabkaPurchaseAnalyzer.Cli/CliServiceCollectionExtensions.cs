@@ -2,6 +2,9 @@ namespace ZabkaPurchaseAnalyzer.Cli;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.AI;
+using System.ClientModel;
+using OpenAI;
 using ZabkaPurchaseAnalyzer.Core;
 using ZabkaPurchaseAnalyzer.Core.Analytics;
 using ZabkaPurchaseAnalyzer.Core.Archiving;
@@ -53,7 +56,20 @@ public static class CliServiceCollectionExtensions
         });
         services.AddSingleton<INutritionRepository>(sp => sp.GetRequiredService<NutritionRepository>());
         services.AddSingleton<INutritionClient, LocalNutritionClient>();
-        services.AddSingleton<IOcrService, NullOcrService>();
+
+        var ocrOptions = new OcrOptions();
+        configuration.GetSection("Ocr").Bind(ocrOptions);
+        services.AddSingleton(ocrOptions);
+
+        services.AddSingleton<IOcrService>(sp =>
+        {
+            return ocrOptions.Provider switch
+            {
+                "ai" => new AiOcrService(CreateAiChatClient(ocrOptions.Ai), ocrOptions.Ai),
+                "tesseract" => new TesseractOcrService(ocrOptions.Tesseract),
+                _ => new NullOcrService()
+            };
+        });
 
         services.AddSingleton(sp =>
         {
@@ -82,6 +98,22 @@ public static class CliServiceCollectionExtensions
         services.AddSingleton(CreateDependencies);
 
         return services;
+    }
+
+    private static IChatClient CreateAiChatClient(AiOcrOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        var credential = new ApiKeyCredential(options.ApiKey ?? string.Empty);
+        var clientOptions = new OpenAIClientOptions();
+        if (!string.IsNullOrWhiteSpace(options.Endpoint))
+        {
+            clientOptions.Endpoint = new Uri(options.Endpoint);
+        }
+
+        return new OpenAIClient(credential, clientOptions)
+            .GetChatClient(options.Model ?? "gpt-4o-mini")
+            .AsIChatClient();
     }
 
     private static CliDependencies CreateDependencies(IServiceProvider sp)

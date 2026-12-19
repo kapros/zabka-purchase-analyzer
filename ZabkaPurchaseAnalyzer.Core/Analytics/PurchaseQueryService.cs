@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
 using ZabkaPurchaseAnalyzer.Core.Domain;
 
 namespace ZabkaPurchaseAnalyzer.Core.Analytics;
@@ -12,11 +14,13 @@ public sealed class PurchaseQueryService : IPurchaseQueryService
     private readonly ISpendAnalytics _spendAnalytics;
     private readonly IProductFrequency _productFrequency;
     private readonly Func<DateOnly>? _todayProvider;
+    private readonly string _connectionString;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PurchaseQueryService"/> class.
     /// </summary>
     public PurchaseQueryService(
+        string connectionString,
         IReceiptRepository receiptRepository,
         ISpendAnalytics spendAnalytics,
         IProductFrequency productFrequency,
@@ -26,6 +30,7 @@ public sealed class PurchaseQueryService : IPurchaseQueryService
         ArgumentNullException.ThrowIfNull(spendAnalytics);
         ArgumentNullException.ThrowIfNull(productFrequency);
 
+        _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         _receiptRepository = receiptRepository;
         _spendAnalytics = spendAnalytics;
         _productFrequency = productFrequency;
@@ -147,5 +152,38 @@ public sealed class PurchaseQueryService : IPurchaseQueryService
             ", ",
             receipt.LineItems.Select(i => $"{i.Name} x{i.Quantity.ToString("0.##", CultureInfo.InvariantCulture)}"));
         return $"{baseSummary}: {itemsSummary}";
+    }
+
+    /// <inheritdoc/>
+    public string ExecuteQuery(string query)
+    {
+        try
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            using var command = connection.CreateCommand();
+            command.CommandText = query;
+
+            using var reader = command.ExecuteReader();
+
+            var results = new List<Dictionary<string, object?>>();
+            while (reader.Read())
+            {
+                var row = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+                for (var i = 0; i < reader.FieldCount; i++)
+                {
+                    row[reader.GetName(i)!] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                }
+
+                results.Add(row);
+            }
+
+            return JsonSerializer.Serialize(results);
+        }
+        catch (Exception ex)
+        {
+            return $"Error executing query: {ex.Message}";
+        }
     }
 }

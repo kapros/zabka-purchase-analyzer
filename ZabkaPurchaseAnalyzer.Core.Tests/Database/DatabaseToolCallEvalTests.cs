@@ -179,6 +179,7 @@ public sealed class DatabaseToolCallEvalTests
             }
 
             var tools = new DatabaseTools(
+                connectionString,
                 receiptRepository,
                 new SpendAnalytics(connectionString),
                 new ProductFrequency(connectionString),

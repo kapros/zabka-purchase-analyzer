@@ -19,7 +19,7 @@ internal sealed class CliTestContext : IDisposable
 {
     private readonly string _root;
 
-    public CliTestContext()
+    public CliTestContext(IOcrService? ocrService = null)
     {
         _root = Path.Combine(Directory.GetCurrentDirectory(), "zabka-cli-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_root);
@@ -42,7 +42,7 @@ internal sealed class CliTestContext : IDisposable
             Archiver = new ReceiptArchiver(ArchivePath),
             ReceiptRepository = receiptRepository,
             NutritionClient = new LocalNutritionClient(nutritionRepository),
-            OcrService = new NullOcrService(),
+            OcrService = ocrService ?? new NullOcrService(),
             SpendAnalytics = new SpendAnalytics(connectionString),
             ProductFrequency = new ProductFrequency(connectionString),
             JsonExporter = new JsonExporter(receiptRepository, nutritionRepository),

@@ -28,11 +28,12 @@ public sealed class DatabaseTools
     /// Initializes a new instance of the <see cref="DatabaseTools"/> class from underlying repositories/analytics.
     /// </summary>
     public DatabaseTools(
+        string connectionString,
         IReceiptRepository receiptRepository,
         ISpendAnalytics spendAnalytics,
         IProductFrequency productFrequency,
         Func<DateOnly>? todayProvider = null)
-        : this(new PurchaseQueryService(receiptRepository, spendAnalytics, productFrequency, todayProvider))
+        : this(new PurchaseQueryService(connectionString, receiptRepository, spendAnalytics, productFrequency, todayProvider))
     {
     }
 

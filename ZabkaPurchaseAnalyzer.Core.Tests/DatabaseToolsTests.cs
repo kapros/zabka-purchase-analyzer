@@ -70,7 +70,7 @@ public class DatabaseToolsTests
 
         var spendAnalytics = new SpendAnalytics(connectionString);
         var productFrequency = new ProductFrequency(connectionString);
-        var tools = new DatabaseTools(repository, spendAnalytics, productFrequency, () => anchorDate);
+        var tools = new DatabaseTools(connectionString, repository, spendAnalytics, productFrequency, () => anchorDate);
         return (dbPath, tools);
     }
 
@@ -440,16 +440,28 @@ public class DatabaseToolsTests
             {
                 "get_receipts_by_date_range",
                 "get_total_spend_by_date_range",
-                "get_most_purchased_by_date_range"
+                "get_most_purchased_by_date_range",
+                "get_database_schema",
+                "execute_query"
             });
 
             foreach (var fn in functions)
             {
-                var required = fn.JsonSchema.GetProperty("required")
-                    .EnumerateArray()
-                    .Select(e => e.GetString())
-                    .ToList();
-                required.Should().Contain("period");
+                var parameters = new List<string>();
+                if (fn.JsonSchema.TryGetProperty("properties", out var props))
+                {
+                    parameters = props.EnumerateObject()
+                        .Select(e => e.Name)
+                        .ToList();
+                }
+                if (parameters.Contains("period"))
+                {
+                    var required = fn.JsonSchema.GetProperty("required")
+                        .EnumerateArray()
+                        .Select(e => e.GetString())
+                        .ToList();
+                    required.Should().Contain("period");
+                }
             }
         }
         finally

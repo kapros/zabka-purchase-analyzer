@@ -1,6 +1,10 @@
 namespace ZabkaPurchaseAnalyzer.Cli.Tests;
 
 using FluentAssertions;
+using ZabkaPurchaseAnalyzer.Core;
+using ZabkaPurchaseAnalyzer.Core.Domain;
+using ZabkaPurchaseAnalyzer.Core.Errors;
+using ZabkaPurchaseAnalyzer.Core.Nutrition;
 
 /// <summary>
 /// Integration tests exercising the CLI command surface end to end.
@@ -216,15 +220,50 @@ public sealed class CliCommandTests
         result.Output.Should().Contain("product name is required");
     }
 
-    [Fact]
-    public async Task NutritionOcr_ReturnsNotImplementedMessage()
+    private sealed class FakeOcrService : IOcrService
     {
-        using var context = new CliTestContext();
+        public Task<Result<NutritionRecord, OcrError>> ExtractNutritionAsync(Stream imageStream)
+            => Task.FromResult(Result<NutritionRecord, OcrError>.Success(new NutritionRecord(
+                ProductName: "Test Bread",
+                EnergyKcal: 265,
+                ProteinGrams: 9m,
+                FatGrams: 3.2m,
+                CarbohydratesGrams: 49m,
+                SaltGrams: 1.5m)));
+    }
+
+    [Fact]
+    public async Task NutritionOcr_ValidImage_SavesRecordToDatabase()
+    {
+        using var context = new CliTestContext(new FakeOcrService());
+
+        var result = await context.RunAsync(new[] { "nutrition", "ocr" });
+
+        result.ExitCode.Should().Be(0);
+        result.Output.Should().Contain("OCR extracted and saved nutrition record for 'Test Bread'");
+
+        var getResult = context.Dependencies.NutritionClient.Get("Test Bread");
+        getResult.IsOk.Should().BeTrue();
+        getResult.Ok!.EnergyKcal.Should().Be(265);
+        getResult.Ok!.ProteinGrams.Should().BeApproximately(9m, 0.001m);
+    }
+
+    [Fact]
+    public async Task NutritionOcr_OcrFailure_ReturnsNonZero()
+    {
+        using var context = new CliTestContext(new FailingOcrService());
 
         var result = await context.RunAsync(new[] { "nutrition", "ocr" });
 
         result.ExitCode.Should().NotBe(0);
-        result.Output.Should().Contain("not implemented");
+        result.Output.Should().Contain("OCR error");
+    }
+
+    private sealed class FailingOcrService : IOcrService
+    {
+        public Task<Result<NutritionRecord, OcrError>> ExtractNutritionAsync(Stream imageStream)
+            => Task.FromResult(Result<NutritionRecord, OcrError>.Fail(
+                new OcrError("image unreadable")));
     }
 
     [Fact]

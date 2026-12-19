@@ -51,11 +51,16 @@ public static class AgentServiceCollectionExtensions
         });
 
         services.AddSingleton<IPurchaseQueryService>(sp => new PurchaseQueryService(
+            ResolveConnectionString(sp),
             sp.GetRequiredService<IReceiptRepository>(),
             sp.GetRequiredService<ISpendAnalytics>(),
             sp.GetRequiredService<IProductFrequency>()));
 
-        services.AddSingleton(sp => new DatabaseTools(sp.GetRequiredService<IPurchaseQueryService>()));
+        services.AddSingleton(sp => new DatabaseTools(
+            ResolveConnectionString(sp),
+            sp.GetRequiredService<IReceiptRepository>(),
+            sp.GetRequiredService<ISpendAnalytics>(),
+            sp.GetRequiredService<IProductFrequency>()));
 
         services.AddSingleton<IAIAgentFactory, AIAgentFactory>();
 
