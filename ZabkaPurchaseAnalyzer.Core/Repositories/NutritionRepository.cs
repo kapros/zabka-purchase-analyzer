@@ -32,7 +32,7 @@ public sealed class NutritionRepository : INutritionRepository
             using var command = connection.CreateCommand();
             command.CommandText = @"
                 SELECT product_name, energy_kcal, protein_grams, fat_grams, 
-                       carbohydrates_grams, salt_grams
+                       carbohydrates_grams, salt_grams, is_trusted
                 FROM nutrition_records
                 WHERE product_name = @productName";
 
@@ -52,7 +52,8 @@ public sealed class NutritionRepository : INutritionRepository
                 ProteinGrams: Convert.ToDecimal(reader["protein_grams"]!),
                 FatGrams: Convert.ToDecimal(reader["fat_grams"]!),
                 CarbohydratesGrams: Convert.ToDecimal(reader["carbohydrates_grams"]!),
-                SaltGrams: Convert.ToDecimal(reader["salt_grams"]!)
+                SaltGrams: Convert.ToDecimal(reader["salt_grams"]!),
+                IsTrusted: Convert.ToBoolean(reader["is_trusted"]!)
             );
 
             return Result<NutritionRecord, NotFoundError>.Success(record);
@@ -82,15 +83,16 @@ public sealed class NutritionRepository : INutritionRepository
             using var command = connection.CreateCommand();
             command.CommandText = @"
                 INSERT INTO nutrition_records (product_name, energy_kcal, protein_grams, 
-                                               fat_grams, carbohydrates_grams, salt_grams)
+                                               fat_grams, carbohydrates_grams, salt_grams, is_trusted)
                 VALUES (@productName, @energyKcal, @proteinGrams, @fatGrams, 
-                        @carbohydratesGrams, @saltGrams)
+                        @carbohydratesGrams, @saltGrams, @isTrusted)
                 ON CONFLICT(product_name) DO UPDATE SET
                     energy_kcal = excluded.energy_kcal,
                     protein_grams = excluded.protein_grams,
                     fat_grams = excluded.fat_grams,
                     carbohydrates_grams = excluded.carbohydrates_grams,
-                    salt_grams = excluded.salt_grams";
+                    salt_grams = excluded.salt_grams,
+                    is_trusted = excluded.is_trusted";
 
             command.Parameters.AddWithValue("@productName", record.ProductName);
             command.Parameters.AddWithValue("@energyKcal", record.EnergyKcal);
@@ -98,6 +100,7 @@ public sealed class NutritionRepository : INutritionRepository
             command.Parameters.AddWithValue("@fatGrams", record.FatGrams);
             command.Parameters.AddWithValue("@carbohydratesGrams", record.CarbohydratesGrams);
             command.Parameters.AddWithValue("@saltGrams", record.SaltGrams);
+            command.Parameters.AddWithValue("@isTrusted", record.IsTrusted ? 1 : 0);
 
             command.ExecuteNonQuery();
 
@@ -126,7 +129,7 @@ public sealed class NutritionRepository : INutritionRepository
             using var command = connection.CreateCommand();
             command.CommandText = @"
                 SELECT product_name, energy_kcal, protein_grams, fat_grams,
-                       carbohydrates_grams, salt_grams
+                       carbohydrates_grams, salt_grams, is_trusted
                 FROM nutrition_records
                 ORDER BY product_name";
 
@@ -139,7 +142,8 @@ public sealed class NutritionRepository : INutritionRepository
                     ProteinGrams: Convert.ToDecimal(reader["protein_grams"]!),
                     FatGrams: Convert.ToDecimal(reader["fat_grams"]!),
                     CarbohydratesGrams: Convert.ToDecimal(reader["carbohydrates_grams"]!),
-                    SaltGrams: Convert.ToDecimal(reader["salt_grams"]!)
+                    SaltGrams: Convert.ToDecimal(reader["salt_grams"]!),
+                    IsTrusted: Convert.ToBoolean(reader["is_trusted"]!)
                 );
 
                 records.Add(record);

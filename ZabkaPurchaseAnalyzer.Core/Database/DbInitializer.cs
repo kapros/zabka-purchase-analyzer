@@ -111,7 +111,8 @@ CREATE TABLE IF NOT EXISTS nutrition_records (
     protein_grams REAL NOT NULL,
     fat_grams REAL NOT NULL,
     carbohydrates_grams REAL NOT NULL,
-    salt_grams REAL NOT NULL
+    salt_grams REAL NOT NULL,
+    is_trusted INTEGER NOT NULL DEFAULT 0
 );
 
 -- Scraper state
@@ -127,7 +128,11 @@ VALUES ('last_pulled_timestamp', '0');
 
         command.ExecuteNonQuery();
         transaction.Commit();
-        
+
+        // Migration: add is_trusted column to existing nutrition_records tables
+        // that were created before the column existed.
+        MigrateNutritionRecordsSchema(connection);
+
         // Close the connection explicitly to release file locks
         connection.Close();
         
@@ -137,5 +142,30 @@ VALUES ('last_pulled_timestamp', '0');
         
         // Small delay to allow file locks to be released
         Thread.Sleep(100);
+    }
+
+    private static void MigrateNutritionRecordsSchema(SqliteConnection connection)
+    {
+        var hasColumn = false;
+        using (var pragmaCommand = connection.CreateCommand())
+        {
+            pragmaCommand.CommandText = "PRAGMA table_info(nutrition_records)";
+            using var reader = pragmaCommand.ExecuteReader();
+            while (reader.Read())
+            {
+                if (string.Equals(reader.GetString(1), "is_trusted", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasColumn = true;
+                    break;
+                }
+            }
+        }
+
+        if (!hasColumn)
+        {
+            using var alterCommand = connection.CreateCommand();
+            alterCommand.CommandText = "ALTER TABLE nutrition_records ADD COLUMN is_trusted INTEGER NOT NULL DEFAULT 0";
+            alterCommand.ExecuteNonQuery();
+        }
     }
 }

@@ -385,15 +385,239 @@ public sealed class CliApplication
         }
 
         var record = result.Ok!;
-        var upsert = _dependencies.NutritionClient.Upsert(record);
-        if (!upsert.IsOk)
+
+        // If the product is already trusted, auto-save without confirmation.
+        var existing = _dependencies.NutritionClient.Get(record.ProductName);
+        if (existing.IsOk && existing.Ok!.IsTrusted)
         {
-            Error($"Database error: {upsert.Error!.Message}");
-            return ErrorExitCode;
+            var upsert = _dependencies.NutritionClient.Upsert(record with { IsTrusted = true });
+            if (!upsert.IsOk)
+            {
+                Error($"Database error: {upsert.Error!.Message}");
+                return ErrorExitCode;
+            }
+
+            _output.WriteLine($"Auto-saved trusted nutrition record for '{record.ProductName}'.");
+            return SuccessExitCode;
         }
 
-        _output.WriteLine($"OCR extracted and saved nutrition record for '{record.ProductName}'.");
-        return SuccessExitCode;
+        // Confirmation loop: display table, ask to confirm or correct.
+        while (true)
+        {
+            PrintNutritionTable(record);
+
+            var answer = Prompt("Confirm? (y)es / (n)o / (a)lways trust: ");
+            if (answer is null)
+            {
+                return SuccessExitCode;
+            }
+
+            var normalized = answer.Trim().ToLowerInvariant();
+            switch (normalized)
+            {
+                case "y" or "yes":
+                {
+                    var upsert = _dependencies.NutritionClient.Upsert(record with { IsTrusted = false });
+                    if (!upsert.IsOk)
+                    {
+                        Error($"Database error: {upsert.Error!.Message}");
+                        return ErrorExitCode;
+                    }
+                    _output.WriteLine($"Saved nutrition record for '{record.ProductName}'.");
+                    return SuccessExitCode;
+                }
+                case "a" or "always":
+                {
+                    var upsert = _dependencies.NutritionClient.Upsert(record with { IsTrusted = true });
+                    if (!upsert.IsOk)
+                    {
+                        Error($"Database error: {upsert.Error!.Message}");
+                        return ErrorExitCode;
+                    }
+                    _output.WriteLine($"Saved and trusted nutrition record for '{record.ProductName}'. Future scans will be auto-accepted.");
+                    return SuccessExitCode;
+                }
+                case "n" or "no":
+                    record = await PromptForCorrections(record);
+                    break;
+                default:
+                    Error("Unrecognised choice. Nutrition record was not saved.");
+                    return ErrorExitCode;
+            }
+        }
+    }
+
+    private void PrintNutritionTable(NutritionRecord record)
+    {
+        _output.WriteLine();
+        _output.WriteLine("Identified nutritional values (per 100 g/ml):");
+        _output.WriteLine($"  {"Product",-30}{"Energy (kcal)",14}{"Protein (g)",14}{"Fat (g)",14}{"Carbs (g)",14}{"Salt (g)",14}");
+        _output.WriteLine($"  {"------",-30}{"------------",14}{"------------",14}{"----------",14}{"----------",14}{"----------",14}");
+        _output.WriteLine($"  {record.ProductName,-30}{record.EnergyKcal,14}{record.ProteinGrams,14:0.##}{record.FatGrams,14:0.##}{record.CarbohydratesGrams,14:0.##}{record.SaltGrams,14:0.##}");
+        _output.WriteLine();
+    }
+
+    private async Task<NutritionRecord> PromptForCorrections(NutritionRecord record)
+    {
+        _output.WriteLine();
+        _output.WriteLine("What is wrong with the identified values?");
+        _output.WriteLine("  1. Energy / Calories");
+        _output.WriteLine("  2. Protein");
+        _output.WriteLine("  3. Fat");
+        _output.WriteLine("  4. Carbohydrates");
+        _output.WriteLine("  5. Salt");
+        _output.WriteLine("  6. Product name");
+        _output.WriteLine("  7. All values");
+
+        var choice = Prompt("Select field to correct (1-7): ");
+        if (choice is null)
+        {
+            return record;
+        }
+
+        switch (choice.Trim())
+        {
+            case "1":
+                record = await PromptForEnergy(record);
+                break;
+            case "2":
+                record = await PromptForProtein(record);
+                break;
+            case "3":
+                record = await PromptForFat(record);
+                break;
+            case "4":
+                record = await PromptForCarbohydrates(record);
+                break;
+            case "5":
+                record = await PromptForSalt(record);
+                break;
+            case "6":
+                record = await PromptForProductName(record);
+                break;
+            case "7":
+                record = await PromptForAllValues(record);
+                break;
+            default:
+                Error("Unrecognised choice. No changes made.");
+                break;
+        }
+
+        return record;
+    }
+
+    private async Task<NutritionRecord> PromptForEnergy(NutritionRecord record)
+    {
+        var energy = await PromptForEnergyValue($"Energy (kcal per 100 g/ml) [{record.EnergyKcal}]: ");
+        if (energy is null) return record;
+        return record with { EnergyKcal = energy.Value };
+    }
+
+    private async Task<NutritionRecord> PromptForProtein(NutritionRecord record)
+    {
+        return await PromptForDecimalField(record, "Protein (g per 100 g/ml)", r => r.ProteinGrams, (r, v) => r with { ProteinGrams = v });
+    }
+
+    private async Task<NutritionRecord> PromptForFat(NutritionRecord record)
+    {
+        return await PromptForDecimalField(record, "Fat (g per 100 g/ml)", r => r.FatGrams, (r, v) => r with { FatGrams = v });
+    }
+
+    private async Task<NutritionRecord> PromptForCarbohydrates(NutritionRecord record)
+    {
+        return await PromptForDecimalField(record, "Carbohydrates (g per 100 g/ml)", r => r.CarbohydratesGrams, (r, v) => r with { CarbohydratesGrams = v });
+    }
+
+    private async Task<NutritionRecord> PromptForSalt(NutritionRecord record)
+    {
+        return await PromptForDecimalField(record, "Salt (g per 100 g/ml)", r => r.SaltGrams, (r, v) => r with { SaltGrams = v });
+    }
+
+    private async Task<NutritionRecord> PromptForProductName(NutritionRecord record)
+    {
+        var name = await PromptForProductNameValue($"Product name [{record.ProductName}]: ");
+        if (name is null) return record;
+        return record with { ProductName = name };
+    }
+
+    private async Task<NutritionRecord> PromptForAllValues(NutritionRecord record)
+    {
+        var energy = await PromptForEnergyValue($"Energy (kcal per 100 g/ml) [{record.EnergyKcal}]: ");
+        if (energy is null) return record;
+
+        var protein = await PromptForDecimalValue($"Protein (g per 100 g/ml) [{record.ProteinGrams:0.##}]: ");
+        if (protein is null) return record;
+
+        var fat = await PromptForDecimalValue($"Fat (g per 100 g/ml) [{record.FatGrams:0.##}]: ");
+        if (fat is null) return record;
+
+        var carbs = await PromptForDecimalValue($"Carbohydrates (g per 100 g/ml) [{record.CarbohydratesGrams:0.##}]: ");
+        if (carbs is null) return record;
+
+        var salt = await PromptForDecimalValue($"Salt (g per 100 g/ml) [{record.SaltGrams:0.##}]: ");
+        if (salt is null) return record;
+
+        var name = await PromptForProductNameValue($"Product name [{record.ProductName}]: ");
+        if (name is null) return record;
+
+        return record with
+        {
+            EnergyKcal = energy.Value,
+            ProteinGrams = protein.Value,
+            FatGrams = fat.Value,
+            CarbohydratesGrams = carbs.Value,
+            SaltGrams = salt.Value,
+            ProductName = name
+        };
+    }
+
+    private async Task<NutritionRecord> PromptForDecimalField(NutritionRecord record, string label, Func<NutritionRecord, decimal> getter, Func<NutritionRecord, decimal, NutritionRecord> setter)
+    {
+        var text = Prompt($"{label} [{getter(record):0.##}]: ");
+        if (text is null || string.IsNullOrWhiteSpace(text))
+        {
+            return record;
+        }
+
+        if (!TryParseDecimal(text.Trim(), out var value))
+        {
+            Error("Invalid value. Must be a non-negative number. No changes made.");
+            return record;
+        }
+
+        return setter(record, value);
+    }
+
+    private async Task<int?> PromptForEnergyValue(string label)
+    {
+        var text = Prompt(label);
+        if (text is null || string.IsNullOrWhiteSpace(text)) return null;
+
+        if (!int.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || value < 0)
+        {
+            Error("Invalid value. Energy must be a non-negative integer. No changes made.");
+            return null;
+        }
+
+        return value;
+    }
+
+    private async Task<decimal?> PromptForDecimalValue(string label)
+    {
+        var text = Prompt(label);
+        if (text is null || string.IsNullOrWhiteSpace(text)) return null;
+
+        if (!TryParseDecimal(text.Trim(), out var value)) return null;
+
+        return value;
+    }
+
+    private async Task<string?> PromptForProductNameValue(string label)
+    {
+        var text = Prompt(label);
+        if (text is null || string.IsNullOrWhiteSpace(text)) return null;
+
+        return text.Trim();
     }
 
     private static Stream OpenImageStream(string? imagePath, out string? error)

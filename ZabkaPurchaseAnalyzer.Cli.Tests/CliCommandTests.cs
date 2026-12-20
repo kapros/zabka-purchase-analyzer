@@ -237,15 +237,148 @@ public sealed class CliCommandTests
     {
         using var context = new CliTestContext(new FakeOcrService());
 
-        var result = await context.RunAsync(new[] { "nutrition", "ocr" });
+        var result = await context.RunAsync(new[] { "nutrition", "ocr" }, "y\n");
 
         result.ExitCode.Should().Be(0);
-        result.Output.Should().Contain("OCR extracted and saved nutrition record for 'Test Bread'");
+        result.Output.Should().Contain("Identified nutritional values");
+        result.Output.Should().Contain("Saved nutrition record for 'Test Bread'");
 
         var getResult = context.Dependencies.NutritionClient.Get("Test Bread");
         getResult.IsOk.Should().BeTrue();
         getResult.Ok!.EnergyKcal.Should().Be(265);
         getResult.Ok!.ProteinGrams.Should().BeApproximately(9m, 0.001m);
+        getResult.Ok!.IsTrusted.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task NutritionOcr_AlwaysTrust_MarksRecordAsTrusted()
+    {
+        using var context = new CliTestContext(new FakeOcrService());
+
+        var result = await context.RunAsync(new[] { "nutrition", "ocr" }, "a\n");
+
+        result.ExitCode.Should().Be(0);
+        result.Output.Should().Contain("Saved and trusted nutrition record for 'Test Bread'");
+        result.Output.Should().Contain("Future scans will be auto-accepted");
+
+        var getResult = context.Dependencies.NutritionClient.Get("Test Bread");
+        getResult.IsOk.Should().BeTrue();
+        getResult.Ok!.IsTrusted.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task NutritionOcr_Declined_EntersCorrectionFlow_DoesNotSaveWithoutInput()
+    {
+        using var context = new CliTestContext(new FakeOcrService());
+
+        // Say "no" to confirmation, then provide no further input (empty for correction menu).
+        var result = await context.RunAsync(new[] { "nutrition", "ocr" }, "n\n\n");
+
+        result.ExitCode.Should().Be(0);
+        result.Output.Should().Contain("What is wrong with the identified values?");
+        result.Output.Should().Contain("Select field to correct (1-7):");
+
+        var getResult = context.Dependencies.NutritionClient.Get("Test Bread");
+        getResult.IsOk.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task NutritionOcr_CorrectEnergy_ThenConfirm_SavesCorrectedRecord()
+    {
+        using var context = new CliTestContext(new FakeOcrService());
+
+        // Decline, select energy (1), correct to 300, then confirm (y).
+        var result = await context.RunAsync(new[] { "nutrition", "ocr" }, "n\n1\n300\ny\n");
+
+        result.ExitCode.Should().Be(0);
+        result.Output.Should().Contain("Saved nutrition record for 'Test Bread'");
+
+        var getResult = context.Dependencies.NutritionClient.Get("Test Bread");
+        getResult.IsOk.Should().BeTrue();
+        getResult.Ok!.EnergyKcal.Should().Be(300);
+        getResult.Ok!.ProteinGrams.Should().BeApproximately(9m, 0.001m);
+        getResult.Ok!.IsTrusted.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task NutritionOcr_CorrectProtein_ThenConfirm_SavesCorrectedRecord()
+    {
+        using var context = new CliTestContext(new FakeOcrService());
+
+        // Decline, select protein (2), correct to 12, then confirm (y).
+        var result = await context.RunAsync(new[] { "nutrition", "ocr" }, "n\n2\n12\ny\n");
+
+        result.ExitCode.Should().Be(0);
+        result.Output.Should().Contain("Saved nutrition record for 'Test Bread'");
+
+        var getResult = context.Dependencies.NutritionClient.Get("Test Bread");
+        getResult.IsOk.Should().BeTrue();
+        getResult.Ok!.ProteinGrams.Should().BeApproximately(12m, 0.001m);
+        getResult.Ok!.EnergyKcal.Should().Be(265);
+    }
+
+    [Fact]
+    public async Task NutritionOcr_CorrectProductName_ThenConfirm_SavesWithNewName()
+    {
+        using var context = new CliTestContext(new FakeOcrService());
+
+        // Decline, select product name (6), correct to "Rye Bread", then confirm (y).
+        var result = await context.RunAsync(new[] { "nutrition", "ocr" }, "n\n6\nRye Bread\ny\n");
+
+        result.ExitCode.Should().Be(0);
+        result.Output.Should().Contain("Saved nutrition record for 'Rye Bread'");
+
+        var getResult = context.Dependencies.NutritionClient.Get("Rye Bread");
+        getResult.IsOk.Should().BeTrue();
+        getResult.Ok!.ProductName.Should().Be("Rye Bread");
+        getResult.Ok!.EnergyKcal.Should().Be(265);
+    }
+
+    [Fact]
+    public async Task NutritionOcr_CorrectAllValues_ThenConfirm_SavesAllCorrected()
+    {
+        using var context = new CliTestContext(new FakeOcrService());
+
+        // Decline, select all values (7), correct everything, then confirm (y).
+        var result = await context.RunAsync(
+            new[] { "nutrition", "ocr" },
+            "n\n7\n500\n15\n8\n60\n2.0\nWhole Grain Loaf\ny\n");
+
+        result.ExitCode.Should().Be(0);
+        result.Output.Should().Contain("Saved nutrition record for 'Whole Grain Loaf'");
+
+        var getResult = context.Dependencies.NutritionClient.Get("Whole Grain Loaf");
+        getResult.IsOk.Should().BeTrue();
+        getResult.Ok!.EnergyKcal.Should().Be(500);
+        getResult.Ok!.ProteinGrams.Should().BeApproximately(15m, 0.001m);
+        getResult.Ok!.FatGrams.Should().BeApproximately(8m, 0.001m);
+        getResult.Ok!.CarbohydratesGrams.Should().BeApproximately(60m, 0.001m);
+        getResult.Ok!.SaltGrams.Should().BeApproximately(2m, 0.001m);
+        getResult.Ok!.ProductName.Should().Be("Whole Grain Loaf");
+    }
+
+    [Fact]
+    public async Task NutritionOcr_AlreadyTrusted_AutoSavesWithoutConfirmation()
+    {
+        using var context = new CliTestContext(new FakeOcrService());
+
+        // Pre-save a trusted record for "Test Bread".
+        var trusted = new NutritionRecord(
+            ProductName: "Test Bread",
+            EnergyKcal: 265,
+            ProteinGrams: 9m,
+            FatGrams: 3.2m,
+            CarbohydratesGrams: 49m,
+            SaltGrams: 1.5m,
+            IsTrusted: true);
+        context.Dependencies.NutritionClient.Upsert(trusted);
+
+        // OCR again - should auto-save without asking for confirmation.
+        var result = await context.RunAsync(new[] { "nutrition", "ocr" }, string.Empty);
+
+        result.ExitCode.Should().Be(0);
+        result.Output.Should().Contain("Auto-saved trusted nutrition record for 'Test Bread'");
+        result.Output.Should().NotContain("Confirm?");
     }
 
     [Fact]

@@ -9,11 +9,13 @@ namespace ZabkaPurchaseAnalyzer.Core.Domain;
 /// <param name="FatGrams">The fat content in grams per 100g.</param>
 /// <param name="CarbohydratesGrams">The carbohydrates content in grams per 100g.</param>
 /// <param name="SaltGrams">The salt content in grams per 100g.</param>
+/// <param name="IsTrusted">Whether the record has been marked as trusted (skips confirmation on future OCR scans).</param>
 public record NutritionRecord(
     string ProductName,
     int EnergyKcal,
     decimal ProteinGrams,
     decimal FatGrams,
     decimal CarbohydratesGrams,
-    decimal SaltGrams
+    decimal SaltGrams,
+    bool IsTrusted = false
 );
