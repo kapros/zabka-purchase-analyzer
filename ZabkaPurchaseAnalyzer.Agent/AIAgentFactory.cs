@@ -20,6 +20,7 @@ public sealed class AIAgentFactory : IAIAgentFactory
 {
     private readonly AgentOptions _options;
     private readonly DatabaseTools _tools;
+    private readonly SkillRegistry _skillRegistry;
     private readonly IServiceProvider _services;
 
     /// <summary>
@@ -27,28 +28,40 @@ public sealed class AIAgentFactory : IAIAgentFactory
     /// </summary>
     /// <param name="options">The agent options describing the provider, endpoint, model and key.</param>
     /// <param name="tools">The database-reading tools exposed to the agent.</param>
+    /// <param name="skillRegistry">The skill registry used for progressive skill disclosure.</param>
     /// <param name="services">The service provider, supplied to the agent for service resolution.</param>
-    public AIAgentFactory(AgentOptions options, DatabaseTools tools, IServiceProvider services)
+    public AIAgentFactory(AgentOptions options, DatabaseTools tools, SkillRegistry skillRegistry, IServiceProvider services)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(tools);
+        ArgumentNullException.ThrowIfNull(skillRegistry);
         ArgumentNullException.ThrowIfNull(services);
 
         _options = options;
         _tools = tools;
+        _skillRegistry = skillRegistry;
         _services = services;
     }
 
     /// <inheritdoc/>
-    public AIAgent CreateAgent()
+    public AIAgent CreateAgent(string? userQuery = null)
     {
         var chatClient = BuildChatClient();
         var loggerFactory = _services.GetRequiredService<ILoggerFactory>();
 
         var tools = CreateTools(_tools);
 
+        var instructions = _options.Instructions;
+        var guidance = _skillRegistry.GetApplicableGuidance(userQuery);
+        if (!string.IsNullOrWhiteSpace(guidance))
+        {
+            instructions = string.IsNullOrWhiteSpace(instructions)
+                ? guidance
+                : instructions + "\n\n" + guidance;
+        }
+
         return chatClient.AsAIAgent(
-            instructions: _options.Instructions,
+            instructions: instructions,
             name: "ZabkaPurchaseAnalyzerAgent",
             description: "An agent that reads Żabka purchase data from the local SQLite database.",
             tools: tools.ToList(),

@@ -10,6 +10,9 @@ public interface IAIAgentFactory
     /// <summary>
     /// Creates an agent instance configured with the database-reading tools.
     /// </summary>
+    /// <param name="userQuery">Optional user query used for progressive skill disclosure.
+    /// When provided, only skills whose <see cref="ISkill.IsApplicable"/> returns true
+    /// for this query are incorporated into the agent's system instructions.</param>
     /// <returns>A configured <see cref="AIAgent"/>.</returns>
-    AIAgent CreateAgent();
+    AIAgent CreateAgent(string? userQuery = null);
 }

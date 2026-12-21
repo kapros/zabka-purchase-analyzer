@@ -62,6 +62,10 @@ public static class AgentServiceCollectionExtensions
             sp.GetRequiredService<ISpendAnalytics>(),
             sp.GetRequiredService<IProductFrequency>()));
 
+        services.AddSingleton<DateRangeToolGuidanceSkill>();
+        services.AddSingleton<SkillRegistry>(sp => new SkillRegistry(
+            sp.GetServices<ISkill>()));
+
         services.AddSingleton<IAIAgentFactory, AIAgentFactory>();
 
         services.AddSingleton(CreateDependencies);
@@ -79,6 +83,7 @@ public static class AgentServiceCollectionExtensions
             ProductFrequency = sp.GetRequiredService<IProductFrequency>(),
             PurchaseQueryService = sp.GetRequiredService<IPurchaseQueryService>(),
             Tools = sp.GetRequiredService<DatabaseTools>(),
+            SkillRegistry = sp.GetRequiredService<SkillRegistry>(),
             AgentFactory = sp.GetRequiredService<IAIAgentFactory>(),
         };
     }

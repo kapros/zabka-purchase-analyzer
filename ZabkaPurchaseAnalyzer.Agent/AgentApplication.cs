@@ -31,26 +31,23 @@ public sealed class AgentApplication
     {
         ArgumentNullException.ThrowIfNull(args);
 
-        var agent = _dependencies.AgentFactory.CreateAgent();
-
         if (args.Length > 0)
         {
             var query = string.Join(" ", args);
+            var agent = _dependencies.AgentFactory.CreateAgent(query);
             return await RunQueryAsync(agent, query);
         }
 
-        return await RunInteractiveAsync(agent);
+        return await RunInteractiveAsync();
     }
 
-    private async Task<int> RunInteractiveAsync(AIAgent agent)
+    private async Task<int> RunInteractiveAsync()
     {
         _output.WriteLine("Żabka Purchase Analyzer — Agent Harness");
         _output.WriteLine($"Provider: {_dependencies.Options.Provider} | Model: {_dependencies.Options.Model}");
         _output.WriteLine("Type a question about your purchases (e.g. 'what is my total spend?').");
         _output.WriteLine("Type 'exit' or 'quit' to leave.");
         _output.WriteLine();
-
-        var session = await agent.CreateSessionAsync(CancellationToken.None);
 
         while (true)
         {
@@ -75,6 +72,10 @@ public sealed class AgentApplication
             _output.WriteLine();
             try
             {
+                // Create a fresh agent per query so skills are loaded progressively
+                // based on the query content (progressive disclosure).
+                var agent = _dependencies.AgentFactory.CreateAgent(line);
+                var session = await agent.CreateSessionAsync(CancellationToken.None);
                 await RunQueryAsync(agent, line, session);
             }
             catch (Exception ex)

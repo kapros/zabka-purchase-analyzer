@@ -74,15 +74,48 @@ Executes an arbitrary SQL query against the SQLite database and returns results 
 - The query parameter is mandatory and should be a valid SQL SELECT statement
 - Results are returned as JSON strings that the agent can interpret and present to the user
 
+## Skill
+
+### `DateRangeToolGuidanceSkill`
+
+A skill (not an LLM-invokable tool) that provides the agent with guidance on how to correctly use the three date-range tools (`get_receipts_by_date_range`, `get_total_spend_by_date_range`, `get_most_purchased_by_date_range`).
+
+**Progressive disclosure:** The skill is not loaded at startup. It is only activated when the user query references date-range concepts (receipts, spend, purchased, yesterday, today, week, month, day, etc.). The `SkillRegistry` evaluates `ISkill.IsApplicable(userQuery)` for each query and incorporates only applicable skills' content into the agent's system instructions.
+
+- Explains the mandatory `period` parameter and allowed values (`day`, `days`, `week`, `weeks`, `month`, `months`, `year`)
+- Explains singular vs. plural forms and `count` semantics (0 = current, 1 = last, 2 = two ago, etc.)
+- Plural forms (`days`, `weeks`, `months`) require `count >= 1` and search from N periods ago through today
+- Lists common mistakes (e.g., converting "5 days" to "1 week", using singular with count > 0)
+- Provides concrete invocation examples
+
+Defined in `DateRangeToolGuidanceSkill.cs`. Implements `ISkill`. Registered as a singleton in `AgentServiceCollectionExtensions.AddZubkaAgent()` and composed through `SkillRegistry`.
+
+### Adding New Skills
+
+To add a new skill for the agent:
+
+1. Create a class implementing `ISkill` (see `ISkill.cs` for the contract):
+   - `Name` — unique skill identifier
+   - `Description` — what the skill provides
+   - `Priority` — load order (higher = applied first)
+   - `IsApplicable(string? userQuery)` — progressive disclosure rule: return `true` when the skill's content is relevant to the query
+   - `GetContent()` — guidance text incorporated into system instructions when applicable
+2. Register the skill as a singleton in `AgentServiceCollectionExtensions.AddZubkaAgent()`:
+   ```csharp
+   services.AddSingleton<MyNewSkill>();
+   ```
+3. The `SkillRegistry` automatically picks up all registered `ISkill` implementations via `sp.GetServices<ISkill>()` — no factory changes needed.
+
 ## Agent Usage
 
-The agent is created by `AIAgentFactory.CreateAgent()` and uses the chat client specified in the configuration (OpenAI, AzureOpenAI, or Ollama).
-
-### Creating the Agent
+The agent is created by `AIAgentFactory.CreateAgent(string? userQuery = null)`.
 
 ```csharp
-var agent = AIAgentFactory.CreateAgent();
+var agent = AIAgentFactory.CreateAgent(); // startup: no skills applied (query is null)
+var agent = AIAgentFactory.CreateAgent("what is my total spend?"); // progressive: applicable skills loaded
 ```
+
+When `userQuery` is provided, only skills whose `IsApplicable` returns `true` for that query are incorporated into the agent's system instructions. When `null` (startup with no query context), no context-sensitive skills are applied.
 
 ### Example Queries
 
@@ -110,6 +143,10 @@ To add new tools for the agent:
 1. Add a new method to `DatabaseTools` class with the `[AITool]` attribute pattern
 2. Create the AI tool definition in `AIAgentFactory.CreateTools()` using `AIFunctionFactory.Create()`
 3. Register the tool service in `AgentServiceCollectionExtensions.AddZubkaAgent()`
+
+### Adding New Skills
+
+See the [Skill](#skill) section above for how to add a new `ISkill` implementation.
 
 ### Configuration
 

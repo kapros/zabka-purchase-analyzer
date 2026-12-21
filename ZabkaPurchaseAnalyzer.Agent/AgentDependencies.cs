@@ -15,5 +15,6 @@ public sealed class AgentDependencies
     public required IProductFrequency ProductFrequency { get; init; }
     public required IPurchaseQueryService PurchaseQueryService { get; init; }
     public required DatabaseTools Tools { get; init; }
+    public required SkillRegistry SkillRegistry { get; init; }
     public required IAIAgentFactory AgentFactory { get; init; }
 }
