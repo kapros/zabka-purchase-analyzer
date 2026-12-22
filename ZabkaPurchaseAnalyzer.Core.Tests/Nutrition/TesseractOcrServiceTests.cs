@@ -9,11 +9,11 @@ namespace ZabkaPurchaseAnalyzer.Core.Tests.Nutrition;
 public class TesseractOcrServiceTests
 {
     [Fact]
-    public void ExtractNutritionAsync_NoDataPathConfigured_ReturnsOcrError()
+    public async Task ExtractNutritionAsync_NoDataPathConfigured_ReturnsOcrError()
     {
         var service = new TesseractOcrService(new TesseractOcrOptions { DataPath = null! });
 
-        var result = service.ExtractNutritionAsync(new MemoryStream(new byte[] { 1 }));
+        var result = await service.ExtractNutritionAsync(new MemoryStream(new byte[] { 1 }));
 
         result.IsOk.Should().BeFalse();
         result.Error.Should().BeOfType<OcrError>();
@@ -21,11 +21,11 @@ public class TesseractOcrServiceTests
     }
 
     [Fact]
-    public void ExtractNutritionAsync_EmptyImageStream_ReturnsOcrError()
+    public async Task ExtractNutritionAsync_EmptyImageStream_ReturnsOcrError()
     {
         var service = new TesseractOcrService(new TesseractOcrOptions { DataPath = null! });
 
-        var result = service.ExtractNutritionAsync(new MemoryStream());
+        var result = await service.ExtractNutritionAsync(new MemoryStream());
 
         result.IsOk.Should().BeFalse();
         result.Error.Should().BeOfType<OcrError>();

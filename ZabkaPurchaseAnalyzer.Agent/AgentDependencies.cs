@@ -17,4 +17,7 @@ public sealed class AgentDependencies
     public required DatabaseTools Tools { get; init; }
     public required SkillRegistry SkillRegistry { get; init; }
     public required IAIAgentFactory AgentFactory { get; init; }
+    public required IMemory Memory { get; init; }
+    public required IFactMemory FactMemory { get; init; }
+    public required FactExtractionSkill FactExtractionSkill { get; init; }
 }

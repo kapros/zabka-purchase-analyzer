@@ -32,6 +32,38 @@ public static class AgentServiceCollectionExtensions
         configuration.GetSection(AgentSectionName).Bind(agentOptions);
         services.AddSingleton(agentOptions);
 
+        // Memory options bound from Agent:Memory section.
+        var memoryOptions = new MemoryOptions();
+        configuration.GetSection($"{AgentSectionName}:Memory").Bind(memoryOptions);
+        services.AddSingleton(memoryOptions);
+
+        // Memory store: SQLite-backed by default, in-memory fallback.
+        services.AddSingleton<IMemoryStore>(sp =>
+        {
+            var options = sp.GetRequiredService<MemoryOptions>();
+            if (string.Equals(options.StoreType, "ConversationHistory", StringComparison.OrdinalIgnoreCase))
+            {
+                var connectionString = ResolveConnectionString(sp);
+                return new SqliteConversationMemoryStore(connectionString, options.DiskTable);
+            }
+            return new InMemoryConversationMemoryStore();
+        });
+
+        // Fact memory store: SQLite-backed by default, in-memory fallback.
+        services.AddSingleton<IFactMemoryStore>(sp =>
+        {
+            var options = sp.GetRequiredService<MemoryOptions>();
+            if (string.Equals(options.StoreType, "SemanticFact", StringComparison.OrdinalIgnoreCase))
+            {
+                var connectionString = ResolveConnectionString(sp);
+                return new SqliteFactMemoryStore(connectionString, options.DiskTable);
+            }
+            return new InMemoryFactMemoryStore();
+        });
+
+        services.AddSingleton<IMemory, ConversationMemory>();
+        services.AddSingleton<IFactMemory, FactMemory>();
+
         services.AddSingleton<IReceiptRepository>(sp =>
         {
             var connectionString = ResolveConnectionString(sp);
@@ -63,6 +95,7 @@ public static class AgentServiceCollectionExtensions
             sp.GetRequiredService<IProductFrequency>()));
 
         services.AddSingleton<DateRangeToolGuidanceSkill>();
+        services.AddSingleton<FactExtractionSkill>();
         services.AddSingleton<SkillRegistry>(sp => new SkillRegistry(
             sp.GetServices<ISkill>()));
 
@@ -85,6 +118,9 @@ public static class AgentServiceCollectionExtensions
             Tools = sp.GetRequiredService<DatabaseTools>(),
             SkillRegistry = sp.GetRequiredService<SkillRegistry>(),
             AgentFactory = sp.GetRequiredService<IAIAgentFactory>(),
+            Memory = sp.GetRequiredService<IMemory>(),
+            FactMemory = sp.GetRequiredService<IFactMemory>(),
+            FactExtractionSkill = sp.GetRequiredService<FactExtractionSkill>(),
         };
     }
 

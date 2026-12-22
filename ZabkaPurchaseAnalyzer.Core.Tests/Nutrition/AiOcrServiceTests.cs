@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.AI;
@@ -19,9 +20,21 @@ public class AiOcrServiceTests
 
         public Task<ChatResponse> GetResponseAsync(
             IEnumerable<ChatMessage> messages,
-            ChatClientOptions? options = null,
+            ChatOptions? options = null,
             CancellationToken cancellationToken = default)
             => Task.FromResult(_response);
+
+        public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+            IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null,
+            [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            yield break;
+        }
+
+        public object? GetService(Type serviceType, object? key = null) => null;
+
+        public void Dispose() { }
     }
 
     private static AiOcrService ServiceWithResponse(string assistantText)

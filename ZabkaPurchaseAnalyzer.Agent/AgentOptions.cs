@@ -43,4 +43,9 @@ public sealed class AgentOptions
     /// Gets or sets the maximum number of tool-calling iterations per request.
     /// </summary>
     public int MaxIterations { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets the conversation history memory settings.
+    /// </summary>
+    public MemoryOptions Memory { get; set; } = new();
 }

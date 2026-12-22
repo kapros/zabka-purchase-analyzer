@@ -22,6 +22,8 @@ public sealed class AIAgentFactory : IAIAgentFactory
     private readonly DatabaseTools _tools;
     private readonly SkillRegistry _skillRegistry;
     private readonly IServiceProvider _services;
+    private readonly IMemory _memory;
+    private readonly IFactMemory _factMemory;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AIAgentFactory"/> class.
@@ -29,22 +31,39 @@ public sealed class AIAgentFactory : IAIAgentFactory
     /// <param name="options">The agent options describing the provider, endpoint, model and key.</param>
     /// <param name="tools">The database-reading tools exposed to the agent.</param>
     /// <param name="skillRegistry">The skill registry used for progressive skill disclosure.</param>
+    /// <param name="memory">The conversation memory service.</param>
+    /// <param name="factMemory">The fact memory service.</param>
     /// <param name="services">The service provider, supplied to the agent for service resolution.</param>
-    public AIAgentFactory(AgentOptions options, DatabaseTools tools, SkillRegistry skillRegistry, IServiceProvider services)
+    public AIAgentFactory(AgentOptions options, DatabaseTools tools, SkillRegistry skillRegistry, IMemory memory, IFactMemory factMemory, IServiceProvider services)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(tools);
         ArgumentNullException.ThrowIfNull(skillRegistry);
+        ArgumentNullException.ThrowIfNull(memory);
         ArgumentNullException.ThrowIfNull(services);
 
         _options = options;
         _tools = tools;
         _skillRegistry = skillRegistry;
+        _memory = memory;
+        _factMemory = factMemory;
         _services = services;
     }
 
     /// <inheritdoc/>
     public AIAgent CreateAgent(string? userQuery = null)
+    {
+        return CreateAgent(userQuery, sessionId: null);
+    }
+
+    /// <summary>
+    /// Creates an <see cref="AIAgent"/> with optional conversation history memory.
+    /// When <paramref name="sessionId"/> is provided and memory is enabled, recent
+    /// conversation history is loaded and prepended to the system instructions.
+    /// </summary>
+    /// <param name="userQuery">The current user query.</param>
+    /// <param name="sessionId">The session identifier for memory scoping, or <c>null</c> to disable memory for this agent.</param>
+    public AIAgent CreateAgent(string? userQuery = null, string? sessionId = null)
     {
         var chatClient = BuildChatClient();
         var loggerFactory = _services.GetRequiredService<ILoggerFactory>();
@@ -52,6 +71,31 @@ public sealed class AIAgentFactory : IAIAgentFactory
         var tools = CreateTools(_tools);
 
         var instructions = _options.Instructions;
+
+        // Load conversation history when memory is enabled and a session ID is provided.
+        if (!string.IsNullOrEmpty(sessionId) && _memory.Enabled)
+        {
+            var historyBlock = _memory.GetHistoryBlockAsync(sessionId).GetAwaiter().GetResult();
+            if (!string.IsNullOrWhiteSpace(historyBlock))
+            {
+                instructions = string.IsNullOrWhiteSpace(instructions)
+                    ? historyBlock
+                    : instructions + "\n\n" + historyBlock;
+            }
+        }
+
+        // Load known facts when fact memory is enabled and a session ID is provided.
+        if (!string.IsNullOrEmpty(sessionId) && _factMemory.Enabled)
+        {
+            var factsBlock = _factMemory.GetFactsBlockAsync(sessionId).GetAwaiter().GetResult();
+            if (!string.IsNullOrWhiteSpace(factsBlock))
+            {
+                instructions = string.IsNullOrWhiteSpace(instructions)
+                    ? factsBlock
+                    : instructions + "\n\n" + factsBlock;
+            }
+        }
+
         var guidance = _skillRegistry.GetApplicableGuidance(userQuery);
         if (!string.IsNullOrWhiteSpace(guidance))
         {
